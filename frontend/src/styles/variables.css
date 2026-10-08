@@ -1,0 +1,35 @@
+
+:root {
+  /* Colores principales de ReservaUL */
+  --color-primary: #136F63;
+  --color-primary-dark: #0D5249;
+  --color-primary-light: #E2F1EE;
+
+  /* Colores de la interfaz */
+  --color-text: #152322;
+  --color-text-secondary: #6A7A78;
+  --color-background: #F6F8F8;
+  --color-surface: #FFFFFF;
+  --color-border: #DEE5E4;
+
+  /* Colores de estados */
+  --color-success: #1E7F4D;
+  --color-warning: #B7791F;
+  --color-error: #B4322B;
+  --color-info: #3B6FA8;
+
+  /* Tipografías */
+  --font-heading: 'Manrope', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  /* Espaciados */
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  /* Bordes */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
