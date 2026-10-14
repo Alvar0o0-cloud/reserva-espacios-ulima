@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-page font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-display; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
+}
+
+@layer components {
+  .label { @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-muted; }
+  .input {
+    @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink
+           placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20
+           disabled:bg-page disabled:text-muted;
+  }
+  .input-error { @apply border-danger focus:border-danger focus:ring-danger/20; }
+  .card { @apply rounded-xl border border-line bg-white; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
