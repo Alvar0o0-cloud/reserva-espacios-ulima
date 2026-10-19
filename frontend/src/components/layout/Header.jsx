@@ -1,4 +1,3 @@
-
 const menus = {
   visitante: [
     "Espacios",
@@ -29,8 +28,9 @@ const menus = {
 
 function Header({
   rol = "estudiante",
-  nombre = "Camila Rojas",
+  nombre = "Jorge Ramírez",
   seccionActiva = "Mis reservas",
+  onSelectSeccion,
 }) {
   const opciones = menus[rol] ?? menus.visitante
 
@@ -58,15 +58,27 @@ function Header({
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           {rol !== "visitante" && (
             <>
+              {/* Selector de Campus Monterrico al lado izquierdo de ENCARGADO */}
+              <div className="flex items-center rounded-lg border border-[#DEE5E4] bg-white px-3 py-1.5 text-xs font-semibold text-[#152322] shadow-sm">
+                <span>Campus Monterrico</span>
+                <span className="ml-2 text-[#6A7A78]">▼</span>
+              </div>
+
               <span className="rounded-full bg-[#E2F1EE] px-3 py-1 text-xs font-bold uppercase text-[#0D5249]">
                 {rol}
               </span>
-              <span className="text-sm font-medium text-[#152322]">
-                {nombre}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E2F1EE] text-xs font-bold text-[#0D5249]">
+                  JR
+                </span>
+                <span className="text-sm font-medium text-[#152322]">
+                  {nombre}
+                </span>
+                <span className="text-xs text-[#6A7A78]">▼</span>
+              </div>
             </>
           )}
 
