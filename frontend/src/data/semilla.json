@@ -1,0 +1,1120 @@
+{
+  "sede": [
+    {
+      "id_sede": 1,
+      "nombre": "Campus Monterrico"
+    }
+  ],
+  "tipo_espacio": [
+    {
+      "id_tipo_espacio": 1,
+      "nombre": "Sala de estudio grupal"
+    },
+    {
+      "id_tipo_espacio": 2,
+      "nombre": "Laboratorio de cómputo"
+    },
+    {
+      "id_tipo_espacio": 3,
+      "nombre": "Cabina de grabación"
+    },
+    {
+      "id_tipo_espacio": 4,
+      "nombre": "Auditorio"
+    },
+    {
+      "id_tipo_espacio": 5,
+      "nombre": "Sala de reuniones"
+    }
+  ],
+  "espacio": [
+    {
+      "id_espacio": 1,
+      "codigo": "E-201",
+      "nombre": "Sala de Estudio Grupal E-201",
+      "id_sede": 1,
+      "id_tipo_espacio": 1,
+      "pabellon": "Pabellón E",
+      "piso": 2,
+      "aforo": 8,
+      "descripcion": "Sala con pizarra acrílica y mesa de trabajo para trabajos grupales.",
+      "estado": "DISPONIBLE"
+    },
+    {
+      "id_espacio": 2,
+      "codigo": "E-202",
+      "nombre": "Sala de Estudio Grupal E-202",
+      "id_sede": 1,
+      "id_tipo_espacio": 1,
+      "pabellon": "Pabellón E",
+      "piso": 2,
+      "aforo": 6,
+      "descripcion": "Sala pequeña para grupos de hasta seis personas.",
+      "estado": "DISPONIBLE"
+    },
+    {
+      "id_espacio": 3,
+      "codigo": "H-304",
+      "nombre": "Laboratorio de Cómputo H-304",
+      "id_sede": 1,
+      "id_tipo_espacio": 2,
+      "pabellon": "Edificio de Ingeniería",
+      "piso": 3,
+      "aforo": 30,
+      "descripcion": "Laboratorio con 30 computadoras, proyector y dos pizarras acrílicas.",
+      "estado": "DISPONIBLE"
+    },
+    {
+      "id_espacio": 4,
+      "codigo": "H-305",
+      "nombre": "Laboratorio de Cómputo H-305",
+      "id_sede": 1,
+      "id_tipo_espacio": 2,
+      "pabellon": "Edificio de Ingeniería",
+      "piso": 3,
+      "aforo": 24,
+      "descripcion": "Laboratorio de cómputo general.",
+      "estado": "MANTENIMIENTO"
+    },
+    {
+      "id_espacio": 5,
+      "codigo": "H-201",
+      "nombre": "Laboratorio de Redes H-201",
+      "id_sede": 1,
+      "id_tipo_espacio": 2,
+      "pabellon": "Edificio de Ingeniería",
+      "piso": 2,
+      "aforo": 20,
+      "descripcion": "Laboratorio con equipos de red para prácticas.",
+      "estado": "DISPONIBLE"
+    },
+    {
+      "id_espacio": 6,
+      "codigo": "N-105",
+      "nombre": "Cabina de Grabación N-105",
+      "id_sede": 1,
+      "id_tipo_espacio": 3,
+      "pabellon": "Pabellón N",
+      "piso": 1,
+      "aforo": 3,
+      "descripcion": "Cabina acústica para podcasts y locuciones.",
+      "estado": "DISPONIBLE"
+    },
+    {
+      "id_espacio": 7,
+      "codigo": "N-106",
+      "nombre": "Cabina de Grabación N-106",
+      "id_sede": 1,
+      "id_tipo_espacio": 3,
+      "pabellon": "Pabellón N",
+      "piso": 1,
+      "aforo": 2,
+      "descripcion": "Cabina acústica individual.",
+      "estado": "DISPONIBLE"
+    },
+    {
+      "id_espacio": 8,
+      "codigo": "Q-101",
+      "nombre": "Auditorio Q-101",
+      "id_sede": 1,
+      "id_tipo_espacio": 4,
+      "pabellon": "Pabellón Q",
+      "piso": 1,
+      "aforo": 120,
+      "descripcion": "Auditorio para exposiciones y eventos académicos.",
+      "estado": "DISPONIBLE"
+    },
+    {
+      "id_espacio": 9,
+      "codigo": "A-410",
+      "nombre": "Sala de Reuniones A-410",
+      "id_sede": 1,
+      "id_tipo_espacio": 5,
+      "pabellon": "Pabellón A",
+      "piso": 4,
+      "aforo": 12,
+      "descripcion": "Sala de reuniones con televisor para presentaciones.",
+      "estado": "DISPONIBLE"
+    },
+    {
+      "id_espacio": 10,
+      "codigo": "A-411",
+      "nombre": "Sala de Reuniones A-411",
+      "id_sede": 1,
+      "id_tipo_espacio": 5,
+      "pabellon": "Pabellón A",
+      "piso": 4,
+      "aforo": 10,
+      "descripcion": "Sala de reuniones fuera de servicio.",
+      "estado": "BAJA"
+    },
+    {
+      "id_espacio": 11,
+      "codigo": "B-102",
+      "nombre": "Sala de Estudio Biblioteca B-102",
+      "id_sede": 1,
+      "id_tipo_espacio": 1,
+      "pabellon": "Biblioteca",
+      "piso": 1,
+      "aforo": 6,
+      "descripcion": "Sala silenciosa dentro de la biblioteca.",
+      "estado": "DISPONIBLE"
+    },
+    {
+      "id_espacio": 12,
+      "codigo": "B-103",
+      "nombre": "Sala de Estudio Biblioteca B-103",
+      "id_sede": 1,
+      "id_tipo_espacio": 1,
+      "pabellon": "Biblioteca",
+      "piso": 1,
+      "aforo": 6,
+      "descripcion": "Sala silenciosa dentro de la biblioteca.",
+      "estado": "DISPONIBLE"
+    }
+  ],
+  "foto_espacio": [],
+  "equipamiento": [
+    {
+      "id_equipamiento": 1,
+      "nombre": "Computadoras"
+    },
+    {
+      "id_equipamiento": 2,
+      "nombre": "Proyector"
+    },
+    {
+      "id_equipamiento": 3,
+      "nombre": "Pizarra acrílica"
+    },
+    {
+      "id_equipamiento": 4,
+      "nombre": "Tomacorrientes"
+    },
+    {
+      "id_equipamiento": 5,
+      "nombre": "Televisor"
+    },
+    {
+      "id_equipamiento": 6,
+      "nombre": "Micrófonos"
+    },
+    {
+      "id_equipamiento": 7,
+      "nombre": "Parlantes"
+    },
+    {
+      "id_equipamiento": 8,
+      "nombre": "Cámara"
+    },
+    {
+      "id_equipamiento": 9,
+      "nombre": "Mesa de trabajo"
+    }
+  ],
+  "espacio_equipamiento": [
+    {
+      "id_espacio": 1,
+      "id_equipamiento": 3,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 1,
+      "id_equipamiento": 4,
+      "cantidad": 6
+    },
+    {
+      "id_espacio": 1,
+      "id_equipamiento": 9,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 2,
+      "id_equipamiento": 3,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 2,
+      "id_equipamiento": 9,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 3,
+      "id_equipamiento": 1,
+      "cantidad": 30
+    },
+    {
+      "id_espacio": 3,
+      "id_equipamiento": 2,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 3,
+      "id_equipamiento": 3,
+      "cantidad": 2
+    },
+    {
+      "id_espacio": 3,
+      "id_equipamiento": 4,
+      "cantidad": 16
+    },
+    {
+      "id_espacio": 3,
+      "id_equipamiento": 5,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 4,
+      "id_equipamiento": 1,
+      "cantidad": 24
+    },
+    {
+      "id_espacio": 4,
+      "id_equipamiento": 2,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 5,
+      "id_equipamiento": 1,
+      "cantidad": 20
+    },
+    {
+      "id_espacio": 5,
+      "id_equipamiento": 2,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 5,
+      "id_equipamiento": 4,
+      "cantidad": 12
+    },
+    {
+      "id_espacio": 6,
+      "id_equipamiento": 6,
+      "cantidad": 2
+    },
+    {
+      "id_espacio": 6,
+      "id_equipamiento": 7,
+      "cantidad": 2
+    },
+    {
+      "id_espacio": 6,
+      "id_equipamiento": 8,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 7,
+      "id_equipamiento": 6,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 7,
+      "id_equipamiento": 7,
+      "cantidad": 2
+    },
+    {
+      "id_espacio": 8,
+      "id_equipamiento": 2,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 8,
+      "id_equipamiento": 6,
+      "cantidad": 4
+    },
+    {
+      "id_espacio": 8,
+      "id_equipamiento": 7,
+      "cantidad": 6
+    },
+    {
+      "id_espacio": 9,
+      "id_equipamiento": 5,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 9,
+      "id_equipamiento": 3,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 9,
+      "id_equipamiento": 9,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 11,
+      "id_equipamiento": 3,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 11,
+      "id_equipamiento": 5,
+      "cantidad": 1
+    },
+    {
+      "id_espacio": 12,
+      "id_equipamiento": 3,
+      "cantidad": 1
+    }
+  ],
+  "horario_atencion": [
+    {
+      "id_horario": 1,
+      "id_espacio": 1,
+      "dia_semana": "LUNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 2,
+      "id_espacio": 1,
+      "dia_semana": "MARTES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 3,
+      "id_espacio": 1,
+      "dia_semana": "MIERCOLES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 4,
+      "id_espacio": 1,
+      "dia_semana": "JUEVES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 5,
+      "id_espacio": 1,
+      "dia_semana": "VIERNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 6,
+      "id_espacio": 1,
+      "dia_semana": "SABADO",
+      "hora_apertura": "08:00",
+      "hora_cierre": "14:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 7,
+      "id_espacio": 1,
+      "dia_semana": "DOMINGO",
+      "hora_apertura": null,
+      "hora_cierre": null,
+      "duracion_bloque": 60,
+      "activo": false
+    },
+    {
+      "id_horario": 8,
+      "id_espacio": 2,
+      "dia_semana": "LUNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 9,
+      "id_espacio": 2,
+      "dia_semana": "MARTES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 10,
+      "id_espacio": 2,
+      "dia_semana": "MIERCOLES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 11,
+      "id_espacio": 2,
+      "dia_semana": "JUEVES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 12,
+      "id_espacio": 2,
+      "dia_semana": "VIERNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 13,
+      "id_espacio": 2,
+      "dia_semana": "SABADO",
+      "hora_apertura": "08:00",
+      "hora_cierre": "14:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 14,
+      "id_espacio": 2,
+      "dia_semana": "DOMINGO",
+      "hora_apertura": null,
+      "hora_cierre": null,
+      "duracion_bloque": 60,
+      "activo": false
+    },
+    {
+      "id_horario": 15,
+      "id_espacio": 3,
+      "dia_semana": "LUNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 16,
+      "id_espacio": 3,
+      "dia_semana": "MARTES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 17,
+      "id_espacio": 3,
+      "dia_semana": "MIERCOLES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 18,
+      "id_espacio": 3,
+      "dia_semana": "JUEVES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 19,
+      "id_espacio": 3,
+      "dia_semana": "VIERNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "20:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 20,
+      "id_espacio": 3,
+      "dia_semana": "SABADO",
+      "hora_apertura": "08:00",
+      "hora_cierre": "14:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 21,
+      "id_espacio": 3,
+      "dia_semana": "DOMINGO",
+      "hora_apertura": null,
+      "hora_cierre": null,
+      "duracion_bloque": 60,
+      "activo": false
+    },
+    {
+      "id_horario": 22,
+      "id_espacio": 4,
+      "dia_semana": "LUNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 23,
+      "id_espacio": 4,
+      "dia_semana": "MARTES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 24,
+      "id_espacio": 4,
+      "dia_semana": "MIERCOLES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 25,
+      "id_espacio": 4,
+      "dia_semana": "JUEVES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 26,
+      "id_espacio": 4,
+      "dia_semana": "VIERNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "20:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 27,
+      "id_espacio": 4,
+      "dia_semana": "SABADO",
+      "hora_apertura": "08:00",
+      "hora_cierre": "14:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 28,
+      "id_espacio": 4,
+      "dia_semana": "DOMINGO",
+      "hora_apertura": null,
+      "hora_cierre": null,
+      "duracion_bloque": 60,
+      "activo": false
+    },
+    {
+      "id_horario": 29,
+      "id_espacio": 5,
+      "dia_semana": "LUNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 30,
+      "id_espacio": 5,
+      "dia_semana": "MARTES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 31,
+      "id_espacio": 5,
+      "dia_semana": "MIERCOLES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 32,
+      "id_espacio": 5,
+      "dia_semana": "JUEVES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 33,
+      "id_espacio": 5,
+      "dia_semana": "VIERNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "20:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 34,
+      "id_espacio": 5,
+      "dia_semana": "SABADO",
+      "hora_apertura": "08:00",
+      "hora_cierre": "14:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 35,
+      "id_espacio": 5,
+      "dia_semana": "DOMINGO",
+      "hora_apertura": null,
+      "hora_cierre": null,
+      "duracion_bloque": 60,
+      "activo": false
+    },
+    {
+      "id_horario": 36,
+      "id_espacio": 6,
+      "dia_semana": "LUNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 37,
+      "id_espacio": 6,
+      "dia_semana": "MARTES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 38,
+      "id_espacio": 6,
+      "dia_semana": "MIERCOLES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 39,
+      "id_espacio": 6,
+      "dia_semana": "JUEVES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 40,
+      "id_espacio": 6,
+      "dia_semana": "VIERNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 41,
+      "id_espacio": 6,
+      "dia_semana": "SABADO",
+      "hora_apertura": "08:00",
+      "hora_cierre": "14:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 42,
+      "id_espacio": 6,
+      "dia_semana": "DOMINGO",
+      "hora_apertura": null,
+      "hora_cierre": null,
+      "duracion_bloque": 60,
+      "activo": false
+    },
+    {
+      "id_horario": 43,
+      "id_espacio": 7,
+      "dia_semana": "LUNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 44,
+      "id_espacio": 7,
+      "dia_semana": "MARTES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 45,
+      "id_espacio": 7,
+      "dia_semana": "MIERCOLES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 46,
+      "id_espacio": 7,
+      "dia_semana": "JUEVES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 47,
+      "id_espacio": 7,
+      "dia_semana": "VIERNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 48,
+      "id_espacio": 7,
+      "dia_semana": "SABADO",
+      "hora_apertura": "08:00",
+      "hora_cierre": "14:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 49,
+      "id_espacio": 7,
+      "dia_semana": "DOMINGO",
+      "hora_apertura": null,
+      "hora_cierre": null,
+      "duracion_bloque": 60,
+      "activo": false
+    },
+    {
+      "id_horario": 50,
+      "id_espacio": 8,
+      "dia_semana": "LUNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 51,
+      "id_espacio": 8,
+      "dia_semana": "MARTES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 52,
+      "id_espacio": 8,
+      "dia_semana": "MIERCOLES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 53,
+      "id_espacio": 8,
+      "dia_semana": "JUEVES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 54,
+      "id_espacio": 8,
+      "dia_semana": "VIERNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 55,
+      "id_espacio": 8,
+      "dia_semana": "SABADO",
+      "hora_apertura": "08:00",
+      "hora_cierre": "14:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 56,
+      "id_espacio": 8,
+      "dia_semana": "DOMINGO",
+      "hora_apertura": null,
+      "hora_cierre": null,
+      "duracion_bloque": 60,
+      "activo": false
+    },
+    {
+      "id_horario": 57,
+      "id_espacio": 9,
+      "dia_semana": "LUNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 58,
+      "id_espacio": 9,
+      "dia_semana": "MARTES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 59,
+      "id_espacio": 9,
+      "dia_semana": "MIERCOLES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 60,
+      "id_espacio": 9,
+      "dia_semana": "JUEVES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 61,
+      "id_espacio": 9,
+      "dia_semana": "VIERNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 62,
+      "id_espacio": 9,
+      "dia_semana": "SABADO",
+      "hora_apertura": "08:00",
+      "hora_cierre": "14:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 63,
+      "id_espacio": 9,
+      "dia_semana": "DOMINGO",
+      "hora_apertura": null,
+      "hora_cierre": null,
+      "duracion_bloque": 60,
+      "activo": false
+    },
+    {
+      "id_horario": 64,
+      "id_espacio": 10,
+      "dia_semana": "LUNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 65,
+      "id_espacio": 10,
+      "dia_semana": "MARTES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 66,
+      "id_espacio": 10,
+      "dia_semana": "MIERCOLES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 67,
+      "id_espacio": 10,
+      "dia_semana": "JUEVES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 68,
+      "id_espacio": 10,
+      "dia_semana": "VIERNES",
+      "hora_apertura": "07:00",
+      "hora_cierre": "22:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 69,
+      "id_espacio": 10,
+      "dia_semana": "SABADO",
+      "hora_apertura": "08:00",
+      "hora_cierre": "14:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 70,
+      "id_espacio": 10,
+      "dia_semana": "DOMINGO",
+      "hora_apertura": null,
+      "hora_cierre": null,
+      "duracion_bloque": 60,
+      "activo": false
+    },
+    {
+      "id_horario": 71,
+      "id_espacio": 11,
+      "dia_semana": "LUNES",
+      "hora_apertura": "08:00",
+      "hora_cierre": "21:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 72,
+      "id_espacio": 11,
+      "dia_semana": "MARTES",
+      "hora_apertura": "08:00",
+      "hora_cierre": "21:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 73,
+      "id_espacio": 11,
+      "dia_semana": "MIERCOLES",
+      "hora_apertura": "08:00",
+      "hora_cierre": "21:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 74,
+      "id_espacio": 11,
+      "dia_semana": "JUEVES",
+      "hora_apertura": "08:00",
+      "hora_cierre": "21:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 75,
+      "id_espacio": 11,
+      "dia_semana": "VIERNES",
+      "hora_apertura": "08:00",
+      "hora_cierre": "21:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 76,
+      "id_espacio": 11,
+      "dia_semana": "SABADO",
+      "hora_apertura": "09:00",
+      "hora_cierre": "13:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 77,
+      "id_espacio": 11,
+      "dia_semana": "DOMINGO",
+      "hora_apertura": null,
+      "hora_cierre": null,
+      "duracion_bloque": 60,
+      "activo": false
+    },
+    {
+      "id_horario": 78,
+      "id_espacio": 12,
+      "dia_semana": "LUNES",
+      "hora_apertura": "08:00",
+      "hora_cierre": "21:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 79,
+      "id_espacio": 12,
+      "dia_semana": "MARTES",
+      "hora_apertura": "08:00",
+      "hora_cierre": "21:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 80,
+      "id_espacio": 12,
+      "dia_semana": "MIERCOLES",
+      "hora_apertura": "08:00",
+      "hora_cierre": "21:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 81,
+      "id_espacio": 12,
+      "dia_semana": "JUEVES",
+      "hora_apertura": "08:00",
+      "hora_cierre": "21:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 82,
+      "id_espacio": 12,
+      "dia_semana": "VIERNES",
+      "hora_apertura": "08:00",
+      "hora_cierre": "21:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 83,
+      "id_espacio": 12,
+      "dia_semana": "SABADO",
+      "hora_apertura": "09:00",
+      "hora_cierre": "13:00",
+      "duracion_bloque": 60,
+      "activo": true
+    },
+    {
+      "id_horario": 84,
+      "id_espacio": 12,
+      "dia_semana": "DOMINGO",
+      "hora_apertura": null,
+      "hora_cierre": null,
+      "duracion_bloque": 60,
+      "activo": false
+    }
+  ]
+}
