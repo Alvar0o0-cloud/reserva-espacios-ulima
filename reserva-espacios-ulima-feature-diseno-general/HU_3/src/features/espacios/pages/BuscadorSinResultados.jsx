@@ -2,9 +2,9 @@ import React from 'react';
 
 export default function BuscadorSinResultados() {
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800">
-      {/* Contenido principal */}
-      <div className="max-w-[1440px] mx-auto px-6 py-6">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-800 w-full">
+      {/* Contenido principal de ancho completo */}
+      <div className="w-full px-6 py-6">
         
         {/* Filtros activos superiores */}
         <div className="flex items-center gap-2 mb-6 flex-wrap text-sm">

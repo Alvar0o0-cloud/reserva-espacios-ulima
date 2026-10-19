@@ -1,4 +1,3 @@
-
 const menus = {
   visitante: [
     "Espacios",
@@ -35,8 +34,8 @@ function Header({
   const opciones = menus[rol] ?? menus.visitante
 
   return (
-    <header className="border-b border-[#DEE5E4] bg-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+    <header className="border-b border-[#DEE5E4] bg-white w-full">
+      <div className="w-full flex flex-wrap items-center justify-between gap-4 px-8 py-4">
         <div className="flex flex-wrap items-center gap-8">
           <span className="text-xl font-bold text-[#136F63]">
             ReservaUL

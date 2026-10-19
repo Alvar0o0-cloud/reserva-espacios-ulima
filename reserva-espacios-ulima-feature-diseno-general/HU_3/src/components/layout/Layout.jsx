@@ -1,4 +1,3 @@
-
 import Header from './Header'
 import Footer from './Footer'
 
@@ -9,14 +8,14 @@ function Layout({
   seccionActiva = 'Mis reservas',
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#F6F8F8]">
+    <div className="flex min-h-screen flex-col bg-[#F6F8F8] w-full">
       <Header
         rol={rol}
         nombre={nombre}
         seccionActiva={seccionActiva}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-8">
+      <main className="w-full flex-1">
         {children}
       </main>
 

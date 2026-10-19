@@ -2,9 +2,9 @@ import React from 'react';
 
 export default function BuscadorEspacios() {
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800">
-      {/* Contenido principal */}
-      <div className="max-w-[1440px] mx-auto px-6 py-6">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-800 w-full">
+      {/* Contenido principal ocupando todo el ancho */}
+      <div className="w-full px-6 py-6">
         
         {/* Título de la sección y contador */}
         <div className="flex justify-between items-end mb-6">
