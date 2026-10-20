@@ -1,4 +1,3 @@
-
 import Header from './Header'
 import Footer from './Footer'
 
@@ -7,6 +6,7 @@ function Layout({
   rol = 'estudiante',
   nombre = 'Camila Rojas',
   seccionActiva = 'Mis reservas',
+  mostrarCorreo = false,
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-[#F6F8F8]">
@@ -20,7 +20,7 @@ function Layout({
         {children}
       </main>
 
-      <Footer />
+      <Footer mostrarCorreo={mostrarCorreo} />
     </div>
   )
 }
