@@ -1,4 +1,6 @@
-import React, { useState } from 'react'
+
+import { useState } from 'react'
+
 import Layout from '../components/layout/Layout'
 
 // Barra para saltar entre las 6 vistas de la HU-5 (solo para desarrollo/demo).

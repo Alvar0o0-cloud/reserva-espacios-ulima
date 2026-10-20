@@ -26,7 +26,10 @@ export function AuthProvider({ children }) {
       setTimeout(() => {
         const found = DEMO_USERS.find((u) => u.email === email.trim().toLowerCase() && u.password === password);
         if (found) {
-          const { password: _omit, ...safe } = found;
+          
+          const safe = { ...found };
+          delete safe.password;
+
           setUser(safe);
           localStorage.setItem('reservaul:user', JSON.stringify(safe));
           resolve({ ok: true, user: safe });
@@ -39,4 +42,7 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
 }
 
+
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);
+
