@@ -4,17 +4,21 @@ import {
   Routes,
   Route,
   Navigate,
-} from 'react-router'
+} from 'react-router-dom'
 
 import Layout from './components/layout/Layout'
 
+// HU-2: Catálogo de espacios
+import { rutasCatalogo } from './features/catalogo/rutasCatalogo.jsx'
+
+// HU-4: Mis reservas
 import MisReservas from './features/reservas/MisReservas'
 import ConfirmacionReserva from './features/reservas/ConfirmacionReserva'
 import MisReservasVacio from './features/reservas/MisReservasVacio'
 import DetalleReserva from './features/reservas/DetalleReserva'
 import ModalesReserva from './features/reservas/ModalesReserva'
 
-// Layout compartido de las pantallas de reservas
+// Layout compartido de las pantallas de HU-4
 function PaginaReservas({
   children,
   nombre = 'Camila Rojas',
@@ -37,13 +41,16 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* Página inicial */}
+        {/* Página principal temporal */}
         <Route
           path="/"
-          element={<Navigate to="/mis-reservas" replace />}
+          element={<Navigate to="/espacios" replace />}
         />
 
-        {/* 4.1 Confirmación de reserva */}
+        {/* HU-2: Catálogo de espacios */}
+        {rutasCatalogo}
+
+        {/* HU-4.1: Confirmación de reserva */}
         <Route
           path="/reservas/confirmacion"
           element={
@@ -53,7 +60,7 @@ function App() {
           }
         />
 
-        {/* 4.2 Mis reservas */}
+        {/* HU-4.2: Mis reservas */}
         <Route
           path="/mis-reservas"
           element={
@@ -63,7 +70,7 @@ function App() {
           }
         />
 
-        {/* 4.3 Sin reservas registradas */}
+        {/* HU-4.3: Sin reservas */}
         <Route
           path="/mis-reservas/vacio"
           element={
@@ -73,7 +80,7 @@ function App() {
           }
         />
 
-        {/* 4.4 Detalle de reserva */}
+        {/* HU-4.4: Detalle de reserva */}
         <Route
           path="/mis-reservas/detalle"
           element={
@@ -83,13 +90,13 @@ function App() {
           }
         />
 
-        {/* 4.5 Modales de reserva y cancelación */}
+        {/* HU-4.5: Modales */}
         <Route
           path="/reservas/modales"
           element={<ModalesReserva />}
         />
 
-        {/* Ruta no encontrada */}
+        {/* Página no encontrada */}
         <Route
           path="*"
           element={
