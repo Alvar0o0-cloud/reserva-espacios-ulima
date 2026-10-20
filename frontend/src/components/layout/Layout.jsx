@@ -20,7 +20,9 @@ function Layout({
         {children}
       </main>
 
-      <Footer mostrarCorreo={mostrarCorreo} />
+      
+    <Footer rol={rol} mostrarCorreo={mostrarCorreo} />
+
     </div>
   )
 }
