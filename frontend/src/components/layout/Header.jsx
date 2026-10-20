@@ -1,5 +1,6 @@
 
-import { Link, useLocation } from 'react-router'
+
+import { Link, useLocation } from 'react-router-dom'
 
 const menus = {
   visitante: [
@@ -29,12 +30,30 @@ const menus = {
   ],
 }
 
+// Rutas existentes en nuestra aplicación
+const rutasPorRol = {
+  visitante: {
+    Espacios: '/espacios',
+  },
+  estudiante: {
+    'Buscar espacios': '/buscar',
+    'Mis reservas': '/mis-reservas',
+    'Mi cuenta': '/mi-cuenta',
+  },
+  encargado: {
+    Espacios: '/encargado/espacios',
+    'Bandeja del día': '/bandeja',
+  },
+  administrador: {},
+}
+
 function Header({
   rol = 'estudiante',
   nombre = 'Camila Rojas',
   seccionActiva = 'Mis reservas',
 }) {
   const opciones = menus[rol] ?? menus.visitante
+  const rutas = rutasPorRol[rol] ?? rutasPorRol.visitante
   const { pathname } = useLocation()
 
   const iniciales = nombre
@@ -45,7 +64,8 @@ function Header({
     .join('')
 
   const mostrarCampus =
-    rol === 'estudiante' && pathname === '/mis-reservas'
+    rol === 'encargado' ||
+    (rol === 'estudiante' && pathname === '/mis-reservas')
 
   return (
     <header className="w-full border-b border-[#DEE5E4] bg-white">
@@ -53,26 +73,31 @@ function Header({
 
         {/* Logo y navegación */}
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-          <span className="text-xl font-bold text-[#136F63]">
+          <Link
+            to="/"
+            className="text-xl font-bold text-[#136F63]"
+          >
             ReservaUL
-          </span>
+          </Link>
 
           <nav
             aria-label="Navegación principal"
             className="flex flex-wrap items-center gap-5"
           >
             {opciones.map((opcion) => {
+              const ruta = rutas[opcion]
+
               const clases =
                 opcion === seccionActiva
                   ? 'text-sm font-semibold text-[#136F63]'
-                  : 'text-sm text-[#6A7A78] hover:text-[#136F63]'
+                  : 'text-sm text-[#6A7A78]'
 
-              if (rol === 'estudiante' && opcion === 'Mis reservas') {
+              if (ruta) {
                 return (
                   <Link
                     key={opcion}
-                    to="/mis-reservas"
-                    className={clases}
+                    to={ruta}
+                    className={`${clases} hover:text-[#136F63]`}
                   >
                     {opcion}
                   </Link>
@@ -80,7 +105,10 @@ function Header({
               }
 
               return (
-                <span key={opcion} className={clases}>
+                <span
+                  key={opcion}
+                  className={`${clases} cursor-default`}
+                >
                   {opcion}
                 </span>
               )
@@ -88,7 +116,7 @@ function Header({
           </nav>
         </div>
 
-        {/* Datos del usuario alineados a la derecha */}
+        {/* Información de usuario */}
         <div className="ml-auto flex shrink-0 items-center gap-3">
 
           {mostrarCampus && (
@@ -127,10 +155,14 @@ function Header({
               </div>
             </>
           ) : (
-            <span className="text-sm font-medium text-[#136F63]">
+            <Link
+              to="/login"
+              className="text-sm font-medium text-[#136F63] hover:underline"
+            >
               Ingresar
-            </span>
+            </Link>
           )}
+
         </div>
       </div>
     </header>

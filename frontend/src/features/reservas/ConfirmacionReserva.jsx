@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 
 function ConfirmacionReserva() {
   // Datos de ejemplo del mockup 4.1
@@ -22,7 +23,6 @@ function ConfirmacionReserva() {
 
       {/* Tarjeta de confirmación */}
       <section className="rounded-xl border border-[#DEE5E4] bg-white p-6 sm:p-8">
-
         <div className="flex flex-col items-center text-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#E2F1EE] text-4xl font-bold text-green-700">
             ✓
@@ -43,7 +43,7 @@ function ConfirmacionReserva() {
           </div>
         </div>
 
-        {/* Detalles */}
+        {/* Detalles de la reserva */}
         <div className="mt-6 border-t border-[#DEE5E4] pt-5">
           {[
             ['Espacio', reserva.espacio],
@@ -59,6 +59,7 @@ function ConfirmacionReserva() {
               <span className="text-[#6A7A78]">
                 {etiqueta}
               </span>
+
               <span className="font-medium text-[#152322]">
                 {valor}
               </span>
@@ -66,6 +67,16 @@ function ConfirmacionReserva() {
           ))}
         </div>
       </section>
+
+      {/* Navegación hacia Mis reservas */}
+      <div className="flex justify-center pt-2">
+        <Link
+          to="/mis-reservas"
+          className="rounded-lg bg-[#136F63] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0D5249]"
+        >
+          Ver mis reservas
+        </Link>
+      </div>
     </div>
   )
 }

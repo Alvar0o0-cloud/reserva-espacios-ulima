@@ -1,9 +1,11 @@
+
+import { Link } from 'react-router-dom'
+
 import {
   reservasMock,
   bloquesMock,
   espaciosMock,
 } from './data/reservasMock'
-
 
 const etiquetasEstado = {
   CONFIRMADA: 'Confirmada',
@@ -15,12 +17,10 @@ const etiquetasEstado = {
 
 // Preparar los datos para mostrarlos en las tarjetas
 const reservasPreparadas = reservasMock.map((reserva) => {
-  // Buscar el bloque relacionado con la reserva
   const bloque = bloquesMock.find(
     (b) => b.id_bloque === reserva.id_bloque
   )
 
-  // Buscar el espacio relacionado con el bloque
   const espacio = espaciosMock.find(
     (e) => e.id_espacio === bloque?.id_espacio
   )
@@ -46,14 +46,12 @@ const reservasPreparadas = reservasMock.map((reserva) => {
   }
 })
 
-// Reservas próximas
 const proximas = reservasPreparadas.filter(
   (reserva) =>
     reserva.estado === 'Confirmada' ||
     reserva.estado === 'En curso'
 )
 
-// Reservas históricas
 const historicas = reservasPreparadas.filter(
   (reserva) =>
     reserva.estado === 'Atendida' ||
@@ -61,12 +59,12 @@ const historicas = reservasPreparadas.filter(
     reserva.estado === 'Cancelada'
 )
 
-
 const coloresEstado = {
   Confirmada: 'bg-blue-50 text-blue-700',
   'En curso': 'bg-amber-50 text-amber-700',
   Atendida: 'bg-green-50 text-green-700',
   Inasistencia: 'bg-red-50 text-red-700',
+  Cancelada: 'bg-gray-100 text-gray-700',
 }
 
 function TarjetaReserva({ reserva, historica = false }) {
@@ -77,7 +75,7 @@ function TarjetaReserva({ reserva, historica = false }) {
           {reserva.espacio}
         </h3>
 
-        <span className={`rounded px-2 py-1 text-xs font-medium ${coloresEstado[reserva.estado]}`}>
+        <span className={`rounded px-2 py-1 text-xs font-medium ${coloresEstado[reserva.estado] ?? ''}`}>
           {reserva.estado}
         </span>
       </div>
@@ -92,14 +90,22 @@ function TarjetaReserva({ reserva, historica = false }) {
 
       {!historica && (
         <div className="mt-3 flex gap-4 border-t border-[#DEE5E4] pt-3 text-sm">
-          <span className="font-semibold text-[#136F63]">
-            Ver detalle
-          </span>
+          
+<Link
+  to="/mis-reservas/detalle"
+  className="font-semibold text-[#136F63] hover:underline"
+>
+  Ver detalle
+</Link>
+
 
           {reserva.estado === 'Confirmada' && (
-            <span className="font-semibold text-red-600">
+            <Link
+              to="/reservas/modales"
+              className="font-semibold text-red-600 hover:underline"
+            >
               Cancelar
-            </span>
+            </Link>
           )}
         </div>
       )}
@@ -121,13 +127,12 @@ function MisReservas() {
           </p>
         </div>
 
-        <button
-            type="button"
-              className="flex h-[38px] w-[148px] items-center justify-center rounded-[3px] bg-[#136F63] text-xs font-semibold text-white"
->
-                  Buscar un espacio
-        </button>
-
+        <Link
+          to="/buscar"
+          className="flex h-[38px] w-[148px] items-center justify-center rounded-[3px] bg-[#136F63] text-xs font-semibold text-white"
+        >
+          Buscar un espacio
+        </Link>
       </div>
 
       {/* Filtros visuales */}
@@ -142,18 +147,16 @@ function MisReservas() {
           <option>Atendida</option>
           <option>Inasistencia</option>
         </select>
-{/* Fecha desde */}
-<div className="flex h-[34px] items-center gap-1 whitespace-nowrap rounded-[3px] border border-[#DEE5E4] bg-white px-[10px] text-xs text-[#152322]">
-  <span>Desde</span>
-  <span>14/09/2026</span>
-</div>
 
-{/* Fecha hasta */}
-<div className="flex h-[34px] items-center gap-1 whitespace-nowrap rounded-[3px] border border-[#DEE5E4] bg-white px-[10px] text-xs text-[#152322]">
-  <span>Hasta</span>
-  <span>30/09/2026</span>
-</div>
+        <div className="flex h-[34px] items-center gap-1 whitespace-nowrap rounded-[3px] border border-[#DEE5E4] bg-white px-[10px] text-xs text-[#152322]">
+          <span>Desde</span>
+          <span>14/09/2026</span>
+        </div>
 
+        <div className="flex h-[34px] items-center gap-1 whitespace-nowrap rounded-[3px] border border-[#DEE5E4] bg-white px-[10px] text-xs text-[#152322]">
+          <span>Hasta</span>
+          <span>30/09/2026</span>
+        </div>
 
         <input
           type="search"

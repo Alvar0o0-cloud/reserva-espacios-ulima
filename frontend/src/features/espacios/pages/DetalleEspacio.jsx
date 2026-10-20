@@ -1,6 +1,8 @@
 import React from 'react';
-
+import { useNavigate } from 'react-router-dom';
 export default function DetalleEspacio() {
+  const navigate = useNavigate();
+
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-800 w-full">
       {/* Contenido principal de ancho completo */}
@@ -149,9 +151,12 @@ export default function DetalleEspacio() {
             <button className="text-xs font-bold text-slate-600 hover:text-slate-900">
               Quitar selección
             </button>
-            <button className="bg-[#0b5130] text-white px-6 py-2.5 rounded-lg font-medium text-sm hover:bg-[#094026] transition-colors shadow-sm">
-              Reservar este bloque
-            </button>
+            <button
+  onClick={() => navigate('/reservas/confirmacion')}
+  className="bg-[#0b5130] text-white px-6 py-2.5 rounded-lg font-medium text-sm hover:bg-[#094026] transition-colors shadow-sm"
+>
+  Reservar este bloque
+</button>
           </div>
         </div>
 
