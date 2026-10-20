@@ -2,6 +2,26 @@
 @import "tailwindcss";
 @import "./styles/variables.css";
 
+/* Colores y tipografía de HU-1, compatibles con Tailwind v4 */
+@theme {
+  --color-brand: #136F63;
+  --color-brand-dark: #0D5249;
+  --color-brand-light: #E2F1EE;
+
+  --color-ink: #152322;
+  --color-muted: #6A7A78;
+  --color-page: #F6F8F8;
+  --color-line: #DEE5E4;
+
+  --color-success: #1E7F4D;
+  --color-warning: #B7791F;
+  --color-danger: #B4322B;
+  --color-info: #3B6FA8;
+
+  --font-display: "Manrope", system-ui, sans-serif;
+}
+
+
 /* Configuración global de ReservaUL */
 
 :root {

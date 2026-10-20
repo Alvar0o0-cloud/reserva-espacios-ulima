@@ -8,6 +8,18 @@ import {
 
 import Layout from './components/layout/Layout'
 
+// HU-1: Acceso y cuentas
+import Landing from './features/acceso/pages/Landing'
+import Login from './features/acceso/pages/Login'
+import RegisterStudent from './features/acceso/pages/RegisterStudent'
+import RegisterManager from './features/acceso/pages/RegisterManager'
+import ForgotPassword from './features/acceso/pages/ForgotPassword'
+import Account from './features/acceso/pages/Account'
+import AccessDenied from './features/acceso/pages/AccessDenied'
+import AccessMessages from './features/acceso/pages/AccessMessages'
+import NotFound from './features/acceso/pages/NotFound'
+import ProtectedRoute from './features/acceso/components/ProtectedRoute'
+
 // HU-2: Catálogo de espacios
 import { rutasCatalogo } from './features/catalogo/rutasCatalogo.jsx'
 
@@ -28,7 +40,7 @@ import ModalesReserva from './features/reservas/ModalesReserva'
 // HU-5: Operación diaria
 import OperacionDiaria from './h5/OperacionDiaria'
 
-// Layout de HU-3
+// Layout compartido para HU-3
 function PaginaBusqueda({ children }) {
   return (
     <Layout
@@ -41,7 +53,7 @@ function PaginaBusqueda({ children }) {
   )
 }
 
-// Layout de HU-4
+// Layout compartido para HU-4
 function PaginaReservas({
   children,
   nombre = 'Camila Rojas',
@@ -64,10 +76,30 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* Página principal temporal */}
+        {/* HU-1: Inicio y acceso */}
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/registro" element={<RegisterStudent />} />
+        <Route path="/registro-encargado" element={<RegisterManager />} />
+        <Route path="/recuperar" element={<ForgotPassword />} />
+
         <Route
-          path="/"
-          element={<Navigate to="/espacios" replace />}
+          path="/mi-cuenta"
+          element={
+            <ProtectedRoute>
+              <Account />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/acceso-denegado"
+          element={<AccessDenied />}
+        />
+
+        <Route
+          path="/componentes/mensajes"
+          element={<AccessMessages />}
         />
 
         {/* HU-2: Catálogo */}
@@ -119,7 +151,7 @@ function App() {
           }
         />
 
-        {/* HU-4.1: Confirmación */}
+        {/* HU-4: Mis reservas */}
         <Route
           path="/reservas/confirmacion"
           element={
@@ -129,7 +161,6 @@ function App() {
           }
         />
 
-        {/* HU-4.2: Mis reservas */}
         <Route
           path="/mis-reservas"
           element={
@@ -139,7 +170,6 @@ function App() {
           }
         />
 
-        {/* HU-4.3: Sin reservas */}
         <Route
           path="/mis-reservas/vacio"
           element={
@@ -149,7 +179,6 @@ function App() {
           }
         />
 
-        {/* HU-4.4: Detalle de reserva */}
         <Route
           path="/mis-reservas/detalle"
           element={
@@ -159,27 +188,19 @@ function App() {
           }
         />
 
-        {/* HU-4.5: Modales */}
         <Route
           path="/reservas/modales"
           element={<ModalesReserva />}
         />
 
-        {/* HU-5: Operación diaria */}
+        {/* HU-5: Bandeja del encargado */}
         <Route
           path="/bandeja"
           element={<OperacionDiaria />}
         />
 
-        {/* Página no encontrada */}
-        <Route
-          path="*"
-          element={
-            <PaginaReservas>
-              <p>Página no encontrada</p>
-            </PaginaReservas>
-          }
-        />
+        {/* HU-1: Página no encontrada */}
+        <Route path="*" element={<NotFound />} />
 
       </Routes>
     </BrowserRouter>
