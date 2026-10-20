@@ -1,4 +1,5 @@
 
+
 function ModalReservar() {
   return (
     <section className="flex h-full flex-col rounded-[6px] border border-[#DEE5E4] bg-white p-6 shadow-lg">
@@ -8,7 +9,9 @@ function ModalReservar() {
         <h2 className="text-[24px] font-bold text-[#152322]">
           Reservar bloque
         </h2>
-        <span className="text-2xl text-[#6A7A78]">×</span>
+        <span className="text-2xl text-[#6A7A78]">
+          ×
+        </span>
       </div>
 
       {/* Información del espacio */}
@@ -21,6 +24,7 @@ function ModalReservar() {
             Aforo 30 · Edificio de Ingeniería
           </p>
         </div>
+
         <div className="text-right">
           <p className="text-lg font-bold text-[#152322]">
             10:00 – 11:00
@@ -36,6 +40,7 @@ function ModalReservar() {
         <label className="mb-2 block text-xs font-bold uppercase text-[#6A7A78]">
           Motivo de la reserva
         </label>
+
         <input
           type="text"
           defaultValue="Avance del proyecto final de Programación Web"
@@ -49,6 +54,7 @@ function ModalReservar() {
           <label className="mb-2 block text-xs font-bold uppercase text-[#6A7A78]">
             Asistentes
           </label>
+
           <input
             type="number"
             defaultValue={4}
@@ -60,6 +66,7 @@ function ModalReservar() {
           <label className="mb-2 block text-xs font-bold uppercase text-[#6A7A78]">
             Invitados
           </label>
+
           <div className="flex min-h-[46px] flex-wrap items-center gap-2 rounded-[3px] border border-[#DEE5E4] p-2">
             {[
               'Diego Salazar',
@@ -82,6 +89,7 @@ function ModalReservar() {
         <span className="text-sm text-[#152322]">
           Tope semanal restante
         </span>
+
         <span className="font-semibold text-[#136F63]">
           3 de 8 horas
         </span>
@@ -95,6 +103,7 @@ function ModalReservar() {
         >
           Cancelar
         </button>
+
         <button
           type="button"
           className="rounded-[3px] bg-[#136F63] px-5 py-3 text-sm font-semibold text-white"
@@ -132,6 +141,7 @@ function ModalErrores() {
         <span className="text-sm text-[#152322]">
           Tope semanal restante
         </span>
+
         <strong className="text-sm text-[#B4322B]">
           0 de 8 horas
         </strong>
@@ -169,23 +179,32 @@ function ModalErrores() {
   )
 }
 
-function ModalCancelar() {
+// Modal reutilizable desde MisReservas.jsx
+export function ModalCancelar({ reserva, onClose, onConfirm }) {
   return (
     <section className="mx-auto mt-7 w-full max-w-[740px] rounded-[6px] border border-[#DEE5E4] bg-white p-6 shadow-lg">
 
       {/* Encabezado */}
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[23px] font-bold text-[#152322]">
-          ¿Cancelar la reserva RSV-2026-0473?
+          ¿Cancelar la reserva {reserva?.codigo ?? 'RSV-2026-0473'}?
         </h2>
-        <span className="text-2xl text-[#6A7A78]">
+
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar modal"
+          className="text-2xl text-[#6A7A78] hover:text-[#152322]"
+        >
           ×
-        </span>
+        </button>
       </div>
 
       {/* Reserva seleccionada */}
       <div className="mt-4 rounded-[3px] bg-[#F6F8F8] p-4 text-sm font-medium text-[#152322]">
-        H-304 · 14/09/2026 · 10:00 – 11:00
+        {reserva
+  ? `${reserva.espacio} · ${reserva.fecha} · ${reserva.horario}`
+  : 'H-304 · 14/09/2026 · 10:00 – 11:00'}
       </div>
 
       {/* Advertencia */}
@@ -214,6 +233,7 @@ function ModalCancelar() {
       <div className="mt-5 flex flex-wrap items-center justify-end gap-6 border-t border-[#DEE5E4] pt-5">
         <button
           type="button"
+          onClick={onClose}
           className="text-sm font-semibold text-[#136F63]"
         >
           Mantener la reserva
@@ -221,6 +241,7 @@ function ModalCancelar() {
 
         <button
           type="button"
+          onClick={onConfirm}
           className="rounded-[3px] bg-[#B4322B] px-5 py-3 text-sm font-semibold text-white"
         >
           Sí, cancelar
@@ -230,7 +251,7 @@ function ModalCancelar() {
   )
 }
 
-
+// Galería original del mockup 4.5
 function ModalesReserva() {
   return (
     <div className="min-h-screen bg-white px-4 py-8">

@@ -1,5 +1,7 @@
 
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ModalCancelar } from './ModalesReserva'
 
 import {
   reservasMock,
@@ -15,7 +17,6 @@ const etiquetasEstado = {
   CANCELADA: 'Cancelada',
 }
 
-// Preparar los datos para mostrarlos en las tarjetas
 const reservasPreparadas = reservasMock.map((reserva) => {
   const bloque = bloquesMock.find(
     (b) => b.id_bloque === reserva.id_bloque
@@ -67,7 +68,11 @@ const coloresEstado = {
   Cancelada: 'bg-gray-100 text-gray-700',
 }
 
-function TarjetaReserva({ reserva, historica = false }) {
+function TarjetaReserva({
+  reserva,
+  historica = false,
+  onCancelar,
+}) {
   return (
     <article className="rounded-lg border border-[#DEE5E4] bg-white p-4">
       <div className="flex items-start justify-between gap-3">
@@ -75,7 +80,9 @@ function TarjetaReserva({ reserva, historica = false }) {
           {reserva.espacio}
         </h3>
 
-        <span className={`rounded px-2 py-1 text-xs font-medium ${coloresEstado[reserva.estado] ?? ''}`}>
+        <span
+          className={`rounded px-2 py-1 text-xs font-medium ${coloresEstado[reserva.estado] ?? ''}`}
+        >
           {reserva.estado}
         </span>
       </div>
@@ -90,22 +97,21 @@ function TarjetaReserva({ reserva, historica = false }) {
 
       {!historica && (
         <div className="mt-3 flex gap-4 border-t border-[#DEE5E4] pt-3 text-sm">
-          
-<Link
-  to="/mis-reservas/detalle"
-  className="font-semibold text-[#136F63] hover:underline"
->
-  Ver detalle
-</Link>
-
+          <Link
+            to="/mis-reservas/detalle"
+            className="font-semibold text-[#136F63] hover:underline"
+          >
+            Ver detalle
+          </Link>
 
           {reserva.estado === 'Confirmada' && (
-            <Link
-              to="/reservas/modales"
+            <button
+              type="button"
+              onClick={() => onCancelar(reserva)}
               className="font-semibold text-red-600 hover:underline"
             >
               Cancelar
-            </Link>
+            </button>
           )}
         </div>
       )}
@@ -114,14 +120,30 @@ function TarjetaReserva({ reserva, historica = false }) {
 }
 
 function MisReservas() {
+  const [reservaParaCancelar, setReservaParaCancelar] = useState(null)
+  const [mensajeDemo, setMensajeDemo] = useState('')
+
+  const cerrarModal = () => {
+    setReservaParaCancelar(null)
+  }
+
+  const confirmarCancelacion = () => {
+    setMensajeDemo(
+      'Cancelación simulada: no se realizaron cambios en la reserva.'
+    )
+    setReservaParaCancelar(null)
+  }
+
   return (
     <div className="space-y-5">
+
       {/* Encabezado */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-[#152322]">
             Mis reservas
           </h1>
+
           <p className="mt-2 text-sm text-[#6A7A78]">
             5 de 8 horas usadas del 14/09 al 19/09 · 1 inasistencia acumulada
           </p>
@@ -134,6 +156,16 @@ function MisReservas() {
           Buscar un espacio
         </Link>
       </div>
+
+      {/* Aviso de demostración */}
+      {mensajeDemo && (
+        <div
+          role="status"
+          className="rounded-lg border border-[#136F63] bg-[#E2F1EE] p-4 text-sm text-[#0D5249]"
+        >
+          {mensajeDemo}
+        </div>
+      )}
 
       {/* Filtros visuales */}
       <div className="grid grid-cols-1 gap-3 rounded-lg border border-[#DEE5E4] bg-white p-3 md:grid-cols-2 xl:grid-cols-4">
@@ -177,6 +209,7 @@ function MisReservas() {
             <TarjetaReserva
               key={reserva.codigo}
               reserva={reserva}
+              onCancelar={setReservaParaCancelar}
             />
           ))}
         </div>
@@ -198,6 +231,25 @@ function MisReservas() {
           ))}
         </div>
       </section>
+
+      {/* Modal superpuesto de cancelación */}
+      {reservaParaCancelar && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirmar cancelación de reserva"
+            className="max-h-[90vh] w-full max-w-[760px] overflow-y-auto"
+          >
+            <ModalCancelar
+              reserva={reservaParaCancelar}
+              onClose={cerrarModal}
+              onConfirm={confirmarCancelacion}
+            />
+          </div>
+        </div>
+      )}
+
     </div>
   )
 }
