@@ -1,139 +1,218 @@
 import React, { useState } from 'react'
 import Layout from '../components/layout/Layout'
 
+// Barra para saltar entre las 6 vistas de la HU-5 (solo para desarrollo/demo).
+// Déjala en true para ver las 6 vistas; cámbiala a false para ocultarla.
+const MOSTRAR_SELECTOR_VISTAS = true
+
+// ---------- Estilos reutilizables (según las capturas) ----------
+const BADGE = {
+  Atendida: 'bg-[#E3F3EA] text-[#1F7A4D]',
+  Confirmada: 'bg-[#E6EEF8] text-[#2F5D9A]',
+  Cancelada: 'bg-[#FDF0DC] text-[#B7791F]',
+  'En curso': 'bg-[#FDF0DC] text-[#B7791F]',
+  Inasistencia: 'bg-[#FBE4E2] text-[#B42318]',
+}
+
+const BTN_PRIMARIO =
+  'rounded-md bg-[#136F63] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[#0D5249]'
+const BTN_CONTORNO =
+  'rounded-md border border-[#136F63] bg-white px-4 py-1.5 text-sm font-semibold text-[#136F63] hover:bg-[#E2F1EE]'
+const BTN_PELIGRO_CONTORNO =
+  'rounded-md border border-[#DEE5E4] bg-white px-4 py-1.5 text-sm font-semibold text-[#B42318] hover:bg-rose-50'
+const BTN_DESHABILITADO =
+  'rounded-md border border-[#DEE5E4] bg-white px-4 py-1.5 text-sm font-semibold text-[#9AA6A4] cursor-not-allowed'
+
+// ---------- Datos de la Bandeja (vista 5.1) ----------
+// NOTA: las filas marcadas con "(*)" quedan cortadas en la captura, sus datos son de relleno.
+const ESPACIOS = [
+  {
+    nombre: 'Laboratorio de Cómputo H-304',
+    detalle: '5 reservas · Edificio de Ingeniería',
+    mostrarEncabezado: true,
+    alturaMax: 190,
+    reservas: [
+      { bloque: '07:00–08:00', estudiante: 'Diego Salazar Mendoza', motivo: 'Práctica de laboratorio', asistentes: 2, estado: 'Atendida', nota: 'Llegada 07:03' },
+      { bloque: '09:00–10:00', estudiante: 'Lucía Ferreyra Ocampo', motivo: 'Taller de bases de datos', asistentes: 12, estado: 'Atendida', nota: 'Llegada 09:01' },
+      { bloque: '10:00–11:00', estudiante: 'Camila Rojas Quispe', motivo: 'Avance del proyecto final', asistentes: 4, estado: 'Confirmada', acciones: 'actual' },
+      { bloque: '15:00–16:00', estudiante: 'Renzo Paredes Núñez', motivo: 'Clase de repaso', asistentes: 6, estado: 'Confirmada', acciones: 'normal' }, // (*)
+      { bloque: '17:00–18:00', estudiante: 'Andrea Villanueva Soto', motivo: 'Laboratorio de sistemas operativos', asistentes: 20, estado: 'Confirmada', acciones: 'normal' },
+    ],
+  },
+  {
+    nombre: 'Sala de Estudio Grupal E-201',
+    detalle: '4 reservas · Pabellón E',
+    mostrarEncabezado: false,
+    reservas: [
+      { bloque: '08:00–09:00', estudiante: 'Valeria Chávez Ríos', motivo: 'Trabajo grupal de Marketing', asistentes: 5, estado: 'Atendida', nota: 'Llegada 08:05' },
+      { bloque: '11:00–12:00', estudiante: 'Sebastián Loayza Prado', motivo: 'Preparación de exposición', asistentes: 4, estado: 'Cancelada', nota: 'Cancelada por el estudiante' },
+      { bloque: '16:00–17:00', estudiante: 'Mariana Tello Bustamante', motivo: 'Asesoría de tesis', asistentes: 3, estado: 'Confirmada', acciones: 'normal' },
+    ],
+  },
+  {
+    nombre: 'Cabina de Grabación N-105',
+    detalle: '3 reservas · Pabellón N',
+    mostrarEncabezado: false,
+    alturaMax: 52,
+    reservas: [
+      { bloque: '09:00–10:00', estudiante: 'Camila Rojas Quispe', motivo: 'Grabación de podcast', asistentes: 2, estado: 'En curso', nota: 'Llegada 09:02' },
+      { bloque: '11:00–12:00', estudiante: 'Joaquín Mena Salas', motivo: 'Grabación de entrevista', asistentes: 2, estado: 'Inasistencia', nota: 'Inasistencia registrada' }, // (*)
+      { bloque: '14:00–15:00', estudiante: 'Paola Zevallos Vega', motivo: 'Ensayo de locución', asistentes: 3, estado: 'Confirmada', acciones: 'normal' }, // (*)
+    ],
+  },
+]
+
+// ---------- Tarjeta de un espacio con su tabla de reservas ----------
+function TarjetaEspacio({ espacio, onLlegada, onCancelar }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-[#DEE5E4] bg-white shadow-sm">
+      <div className="flex items-center justify-between bg-[#E2F1EE] px-6 py-3">
+        <h3 className="font-bold text-[#0D5249]">{espacio.nombre}</h3>
+        <span className="text-sm text-[#0D5249]">{espacio.detalle}</span>
+      </div>
+
+      <div
+        className="overflow-y-auto"
+        style={espacio.alturaMax ? { maxHeight: espacio.alturaMax } : undefined}
+      >
+        <table className="w-full text-left text-sm text-[#152322]">
+          {espacio.mostrarEncabezado && (
+            <thead className="border-b border-[#DEE5E4] bg-[#F6F8F8] text-xs uppercase tracking-wide text-[#6A7A78]">
+              <tr>
+                <th className="w-36 px-6 py-2.5 font-semibold">Bloque</th>
+                <th className="w-64 px-6 py-2.5 font-semibold">Estudiante</th>
+                <th className="px-6 py-2.5 font-semibold">Motivo</th>
+                <th className="w-20 px-6 py-2.5 font-semibold">Asist.</th>
+                <th className="w-32 px-6 py-2.5 font-semibold">Estado</th>
+                <th className="w-72 px-6 py-2.5 font-semibold">Acciones</th>
+              </tr>
+            </thead>
+          )}
+          <tbody className="divide-y divide-[#DEE5E4]">
+            {espacio.reservas.map((r) => (
+              <tr key={r.bloque + r.estudiante} className={r.acciones === 'actual' ? 'bg-[#FAFBFB]' : ''}>
+                <td className="w-36 px-6 py-3 font-semibold">{r.bloque}</td>
+                <td className="w-64 px-6 py-3">{r.estudiante}</td>
+                <td className="px-6 py-3 text-[#6A7A78]">{r.motivo}</td>
+                <td className="w-20 px-6 py-3">{r.asistentes}</td>
+                <td className="w-32 px-6 py-3">
+                  <span className={'rounded px-2 py-0.5 text-xs font-bold ' + BADGE[r.estado]}>{r.estado}</span>
+                </td>
+                <td className="w-72 px-6 py-3">
+                  {r.acciones === 'actual' && (
+                    <div className="flex gap-2">
+                      <button onClick={onLlegada} className={BTN_PRIMARIO}>Registrar llegada</button>
+                      <button disabled className={BTN_DESHABILITADO}>Inasistencia</button>
+                    </div>
+                  )}
+                  {r.acciones === 'normal' && (
+                    <div className="flex gap-2">
+                      <button className={BTN_CONTORNO}>Registrar llegada</button>
+                      <button onClick={onCancelar} className={BTN_PELIGRO_CONTORNO}>Cancelar</button>
+                    </div>
+                  )}
+                  {r.nota && <span className="text-[#6A7A78]">{r.nota}</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
 function OperacionDiaria() {
   const [vistaActual, setVistaActual] = useState('5.1')
   const [modalAbierto, setModalAbierto] = useState(false)
+
+  const abrirModal = () => { setVistaActual('5.6'); setModalAbierto(true) }
 
   return (
     <Layout rol="encargado" nombre="Jorge Ramírez" seccionActiva="Bandeja del día">
       <div className="space-y-6">
         
         {/* Barra superior para alternar entre las 6 vistas/casos de la HU-5 */}
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 border border-[#DEE5E4] shadow-sm">
-          <span className="text-xs font-bold uppercase text-[#6A7A78]">Vistas HU-5:</span>
-          {[
-            { id: '5.1', label: '5.1 Con Reservas' },
-            { id: '5.2', label: '5.2 Sin Reservas' },
-            { id: '5.3', label: '5.3 Fila Expandida' },
-            { id: '5.4', label: '5.4 Bloqueo Mantenimiento' },
-            { id: '5.5', label: '5.5 Búsqueda' },
-            { id: '5.6', label: '5.6 Modal Cancelación' },
-          ].map((v) => (
-            <button
-              key={v.id}
-              onClick={() => {
-                setVistaActual(v.id)
-                if (v.id === '5.6') setModalAbierto(true)
-                else setModalAbierto(false)
-              }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                vistaActual === v.id
-                  ? 'bg-[#136F63] text-white'
-                  : 'bg-[#F6F8F8] text-[#6A7A78] hover:bg-gray-200'
-              }`}
-            >
-              {v.label}
-            </button>
-          ))}
-        </div>
+        {MOSTRAR_SELECTOR_VISTAS && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 border border-[#DEE5E4] shadow-sm">
+            <span className="text-xs font-bold uppercase text-[#6A7A78]">Vistas HU-5:</span>
+            {[
+              { id: '5.1', label: '5.1 Con Reservas' },
+              { id: '5.2', label: '5.2 Sin Reservas' },
+              { id: '5.3', label: '5.3 Fila Expandida' },
+              { id: '5.4', label: '5.4 Bloqueo Mantenimiento' },
+              { id: '5.5', label: '5.5 Búsqueda' },
+              { id: '5.6', label: '5.6 Modal Cancelación' },
+            ].map((v) => (
+              <button
+                key={v.id}
+                onClick={() => {
+                  setVistaActual(v.id)
+                  if (v.id === '5.6') setModalAbierto(true)
+                  else setModalAbierto(false)
+                }}
+                className={'rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ' + (vistaActual === v.id ? 'bg-[#136F63] text-white' : 'bg-[#F6F8F8] text-[#6A7A78] hover:bg-gray-200')}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* VISTA 5.1: BANDEJA DEL DÍA CON RESERVAS */}
         {vistaActual === '5.1' && (
-          <div className="space-y-6">
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+          <div className="space-y-5">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">Bandeja del día</h1>
-                <p className="text-xs text-[#6A7A78]">Lunes 14/09/2026 · 14 reservas en los espacios a mi cargo</p>
+                <p className="text-sm text-[#6A7A78]">Lunes 14/09/2026 · 14 reservas en los espacios a mi cargo</p>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center rounded-lg border border-[#DEE5E4] bg-white p-1">
-                    <button className="px-2.5 py-1 text-xs text-[#6A7A78] hover:bg-gray-100 rounded">&lt;</button>
-                    <span className="px-3 py-1 text-xs font-semibold text-[#152322]">Hoy</span>
-                    <button className="px-2.5 py-1 text-xs text-[#6A7A78] hover:bg-gray-100 rounded">&gt;</button>
-                  </div>
-                  <button className="rounded-lg border border-[#DEE5E4] bg-white px-4 py-1.5 text-xs font-semibold text-[#152322] hover:bg-gray-50">
-                    Buscar reserva
-                  </button>
-                </div>
+              <div className="flex items-center gap-2">
+                <button className="rounded-md border border-[#DEE5E4] bg-white px-3 py-2 text-sm text-[#152322] hover:bg-gray-50">&lt;</button>
+                <button className="rounded-md border border-[#136F63] bg-white px-4 py-2 text-sm font-semibold text-[#136F63]">Hoy</button>
+                <button className="rounded-md border border-[#DEE5E4] bg-white px-3 py-2 text-sm text-[#152322] hover:bg-gray-50">&gt;</button>
+                <button
+                  onClick={() => setVistaActual('5.5')}
+                  className="rounded-md border border-[#DEE5E4] bg-white px-4 py-2 text-sm font-medium text-[#152322] hover:bg-gray-50"
+                >
+                  Buscar reserva
+                </button>
               </div>
             </div>
 
             {/* Contadores con colores exactos por estado */}
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-              <div className="rounded-xl border border-[#DEE5E4] bg-white p-4 shadow-sm">
-                <span className="text-xs font-semibold uppercase text-[#6A7A78]">Total del día</span>
-                <p className="mt-1 text-2xl font-bold text-gray-900">14</p>
+              <div className="rounded-lg border border-[#DEE5E4] bg-white p-4">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[#6A7A78]">Total del día</span>
+                <p className="mt-1 text-3xl font-bold text-[#152322]">14</p>
               </div>
-              <div className="rounded-xl border border-[#DEE5E4] bg-white p-4 shadow-sm">
-                <span className="text-xs font-semibold uppercase text-blue-600">Confirmadas</span>
-                <p className="mt-1 text-2xl font-bold text-blue-600">6</p>
+              <div className="rounded-lg border border-[#DEE5E4] bg-white p-4">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[#2F5D9A]">Confirmadas</span>
+                <p className="mt-1 text-3xl font-bold text-[#2F5D9A]">6</p>
               </div>
-              <div className="rounded-xl border border-[#DEE5E4] bg-white p-4 shadow-sm">
-                <span className="text-xs font-semibold uppercase text-emerald-600">Atendidas</span>
-                <p className="mt-1 text-2xl font-bold text-emerald-600">5</p>
+              <div className="rounded-lg border border-[#DEE5E4] bg-white p-4">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[#1F7A4D]">Atendidas</span>
+                <p className="mt-1 text-3xl font-bold text-[#1F7A4D]">5</p>
               </div>
-              <div className="rounded-xl border border-[#DEE5E4] bg-white p-4 shadow-sm">
-                <span className="text-xs font-semibold uppercase text-rose-600">Inasistencias</span>
-                <p className="mt-1 text-2xl font-bold text-rose-600">2</p>
+              <div className="rounded-lg border border-[#DEE5E4] bg-white p-4">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[#B42318]">Inasistencias</span>
+                <p className="mt-1 text-3xl font-bold text-[#B42318]">2</p>
               </div>
-              <div className="rounded-xl border border-[#DEE5E4] bg-white p-4 shadow-sm col-span-2 sm:col-span-1">
-                <span className="text-xs font-semibold uppercase text-amber-600">Canceladas</span>
-                <p className="mt-1 text-2xl font-bold text-amber-600">1</p>
+              <div className="col-span-2 rounded-lg border border-[#DEE5E4] bg-white p-4 sm:col-span-1">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[#B7791F]">Canceladas</span>
+                <p className="mt-1 text-3xl font-bold text-[#B7791F]">1</p>
               </div>
             </div>
 
-            {/* Espacio 1: Laboratorio de Cómputo H-304 */}
-            <div className="overflow-hidden rounded-xl border border-[#DEE5E4] bg-white shadow-sm">
-              <div className="bg-[#E2F1EE] px-6 py-3 flex justify-between items-center border-b border-[#DEE5E4]">
-                <h3 className="font-bold text-[#0D5249]">Laboratorio de Cómputo H-304</h3>
-                <span className="text-xs font-medium text-[#0D5249]">5 reservas · Edificio de Ingeniería</span>
-              </div>
-              <table className="w-full text-left text-sm text-[#152322]">
-                <thead className="bg-[#F6F8F8] text-xs uppercase text-[#6A7A78] border-b border-[#DEE5E4]">
-                  <tr>
-                    <th className="px-6 py-2.5 font-semibold">Bloque</th>
-                    <th className="px-6 py-2.5 font-semibold">Estudiante</th>
-                    <th className="px-6 py-2.5 font-semibold">Motivo</th>
-                    <th className="px-6 py-2.5 font-semibold">Asist.</th>
-                    <th className="px-6 py-2.5 font-semibold">Estado</th>
-                    <th className="px-6 py-2.5 font-semibold text-right">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#DEE5E4]">
-                  <tr className="hover:bg-gray-50">
-                    <td className="px-6 py-3 text-xs font-semibold">07:00-08:00</td>
-                    <td className="px-6 py-3 text-sm">Diego Salazar Mendoza</td>
-                    <td className="px-6 py-3 text-xs text-[#6A7A78]">Práctica de laboratorio</td>
-                    <td className="px-6 py-3 text-xs">2</td>
-                    <td className="px-6 py-3"><span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">Atendida</span></td>
-                    <td className="px-6 py-3 text-right text-xs text-[#6A7A78]">Llegada 07:03</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50">
-                    <td className="px-6 py-3 text-xs font-semibold">09:00-10:00</td>
-                    <td className="px-6 py-3 text-sm">Lucía Ferreyra Ocampo</td>
-                    <td className="px-6 py-3 text-xs text-[#6A7A78]">Taller de bases de datos</td>
-                    <td className="px-6 py-3 text-xs">12</td>
-                    <td className="px-6 py-3"><span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">Atendida</span></td>
-                    <td className="px-6 py-3 text-right text-xs text-[#6A7A78]">Llegada 09:01</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50">
-                    <td className="px-6 py-3 text-xs font-semibold">10:00-11:00</td>
-                    <td className="px-6 py-3 text-sm">Camila Rojas Quispe</td>
-                    <td className="px-6 py-3 text-xs text-[#6A7A78]">Avance del proyecto final</td>
-                    <td className="px-6 py-3 text-xs">4</td>
-                    <td className="px-6 py-3"><span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700">Confirmada</span></td>
-                    <td className="px-6 py-3 text-right">
-                      <div className="flex justify-end gap-2">
-                        <button onClick={() => setVistaActual('5.3')} className="rounded bg-[#136F63] px-3 py-1 text-xs font-semibold text-white hover:bg-[#0D5249]">Registrar llegada</button>
-                        <button onClick={() => { setVistaActual('5.6'); setModalAbierto(true); }} className="rounded border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50">Cancelar</button>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            {/* Tarjetas por espacio */}
+            {ESPACIOS.map((espacio) => (
+              <TarjetaEspacio
+                key={espacio.nombre}
+                espacio={espacio}
+                onLlegada={() => setVistaActual('5.3')}
+                onCancelar={abrirModal}
+              />
+            ))}
           </div>
         )}
 
@@ -176,66 +255,93 @@ function OperacionDiaria() {
 
         {/* VISTA 5.3: REGISTRO DE LLEGADA E INASISTENCIA · FILA EXPANDIDA */}
         {vistaActual === '5.3' && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h1 className="text-2xl font-bold text-gray-900">Bandeja del día · lunes 14/09/2026</h1>
-              <button onClick={() => setVistaActual('5.1')} className="rounded-lg border border-[#DEE5E4] bg-white px-4 py-1.5 text-xs font-semibold text-[#136F63]">
-                ← Volver a la Bandeja
-              </button>
-            </div>
+          <div className="space-y-4">
+            <h1 className="text-2xl font-bold text-gray-900">Bandeja del día · lunes 14/09/2026</h1>
 
-            <div className="rounded-xl border border-emerald-300 bg-emerald-50/50 p-3 text-xs font-semibold text-emerald-800">
+            <div className="rounded-md border border-[#7FBFB5] bg-[#E8F4F1] px-4 py-3 text-sm font-medium text-[#0D5249]">
               ✓ Llegada registrada a las 10:08 para RSV-2026-0473.
             </div>
 
-            <div className="rounded-xl border border-[#136F63] bg-white shadow-md overflow-hidden">
-              <div className="bg-[#E2F1EE] px-6 py-3 flex justify-between items-center text-xs font-semibold text-[#0D5249]">
-                <span>10:00–11:00 &nbsp;&nbsp;&nbsp;&nbsp; Camila Rojas Quispe</span>
-                <div className="flex items-center gap-4">
+            <div className="overflow-hidden rounded-xl border border-[#DEE5E4] bg-white shadow-sm">
+              {/* Cabecera de la fila expandida */}
+              <div className="flex items-center justify-between bg-[#E2F1EE] px-6 py-3 text-sm text-[#152322]">
+                <div className="flex items-center gap-8">
+                  <span className="font-semibold">10:00–11:00</span>
+                  <span className="font-semibold">Camila Rojas Quispe</span>
+                </div>
+                <div className="flex items-center gap-8">
                   <span>4 asistentes</span>
-                  <span className="rounded bg-blue-50 px-2 py-0.5 font-bold text-blue-700">Confirmada</span>
-                  <span>▲</span>
+                  <span className="text-xs font-bold text-[#2F5D9A]">Confirmada</span>
+                  <span className="text-xs text-[#136F63]">▲</span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6">
-                <div className="md:col-span-2 space-y-3 text-xs">
+              {/* Detalle de Camila */}
+              <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-[1fr_320px]">
+                <div className="grid grid-cols-2 content-start gap-x-8 gap-y-4 text-sm">
                   <div>
-                    <span className="text-[#6A7A78] uppercase">Reserva</span>
-                    <p className="font-bold text-gray-900 text-sm">RSV-2026-0473</p>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6A7A78]">Reserva</span>
+                    <p className="font-medium text-[#152322]">RSV-2026-0473</p>
                   </div>
                   <div>
-                    <span className="text-[#6A7A78] uppercase">Correo</span>
-                    <p className="font-medium text-gray-900">camila.rojas@ulima.edu.pe</p>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6A7A78]">Código de estudiante</span>
+                    <p className="font-medium text-[#152322]">20221534</p>
                   </div>
                   <div>
-                    <span className="text-[#6A7A78] uppercase">Motivo</span>
-                    <p className="font-medium text-gray-900">Avance del proyecto final de Programación Web</p>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6A7A78]">Correo</span>
+                    <p className="font-medium text-[#152322]">camila.rojas@ulima.edu.pe</p>
                   </div>
                   <div>
-                    <span className="text-[#6A7A78] uppercase">Invitados</span>
-                    <p className="font-medium text-gray-900">Diego Salazar · Valeria Chávez · Renzo Paredes</p>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6A7A78]">Inasistencias acumuladas</span>
+                    <p className="font-medium text-[#152322]">1</p>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6A7A78]">Motivo</span>
+                    <p className="font-medium text-[#152322]">Avance del proyecto final de Programación Web</p>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6A7A78]">Invitados</span>
+                    <p className="font-medium text-[#152322]">Diego Salazar · Valeria Chávez · Renzo Paredes</p>
                   </div>
                 </div>
 
-                <div className="space-y-4 border-l border-[#DEE5E4] pl-6 flex flex-col justify-between">
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs">
-                    <span className="font-bold text-amber-800 uppercase">Tolerancia</span>
-                    <p className="text-lg font-extrabold text-amber-900 mt-0.5">Faltan 7 min</p>
-                    <p className="text-[11px] text-amber-700 mt-1">Podrás marcar la inasistencia a las 10:15.</p>
+                <div className="space-y-3">
+                  <div className="rounded-md border border-[#E8C99A] bg-[#FDF0DC] p-3">
+                    <span className="text-[11px] font-bold uppercase tracking-wide text-[#8A5A12]">Tolerancia</span>
+                    <p className="text-xl font-bold text-[#8A5A12]">Faltan 7 min</p>
+                    <p className="text-xs text-[#8A5A12]">Podrás marcar la inasistencia a las 10:15.</p>
                   </div>
+                  <button onClick={() => setVistaActual('5.1')} className="w-full rounded-md bg-[#136F63] py-3 text-sm font-semibold text-white hover:bg-[#0D5249]">
+                    Registrar llegada
+                  </button>
+                  <button disabled className="w-full cursor-not-allowed rounded-md bg-[#EEF1F1] py-3 text-sm font-semibold text-[#9AA6A4]">
+                    Marcar inasistencia
+                  </button>
+                  <button onClick={abrirModal} className="w-full rounded-md border border-[#E9B7B3] bg-white py-3 text-sm font-semibold text-[#B42318] hover:bg-rose-50">
+                    Cancelar la reserva
+                  </button>
+                </div>
+              </div>
 
-                  <div className="space-y-2">
-                    <button onClick={() => setVistaActual('5.1')} className="w-full rounded-lg bg-[#136F63] py-2.5 text-xs font-semibold text-white hover:bg-[#0D5249]">
-                      Registrar llegada
-                    </button>
-                    <button className="w-full rounded-lg border border-rose-200 py-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-50">
-                      Marcar inasistencia
-                    </button>
-                    <button onClick={() => { setVistaActual('5.6'); setModalAbierto(true); }} className="w-full rounded-lg border border-rose-200 py-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-50">
-                      Cancelar la reserva
-                    </button>
+              {/* Detalle de Andrea (tolerancia vencida) */}
+              <div className="grid grid-cols-1 gap-6 border-t border-[#DEE5E4] bg-[#FAFBFB] p-6 md:grid-cols-[1fr_320px]">
+                <div className="space-y-2 text-sm">
+                  <p className="font-semibold text-[#152322]">Andrea Villanueva Soto · 17:00–18:00 · RSV-2026-0461</p>
+                  <p className="text-[#6A7A78]">20219087 · andrea.villanueva@ulima.edu.pe · 2 inasistencias acumuladas</p>
+                  <p className="text-[#6A7A78]">Motivo: Laboratorio de sistemas operativos · 20 asistentes</p>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="rounded-md border border-[#E9B7B3] bg-[#FBE4E2] p-3">
+                    <span className="text-[11px] font-bold uppercase tracking-wide text-[#B42318]">Tolerancia vencida</span>
+                    <p className="text-xl font-bold text-[#B42318]">+16 min</p>
                   </div>
+                  <button className="w-full rounded-md border border-[#136F63] bg-white py-3 text-sm font-semibold text-[#136F63] hover:bg-[#E2F1EE]">
+                    Registrar llegada tardía
+                  </button>
+                  <button onClick={() => setVistaActual('5.1')} className="w-full rounded-md bg-[#B42318] py-3 text-sm font-semibold text-white hover:bg-[#8F1D14]">
+                    Marcar inasistencia
+                  </button>
                 </div>
               </div>
             </div>
