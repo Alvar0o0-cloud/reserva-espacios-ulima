@@ -18,7 +18,10 @@ import MisReservasVacio from './features/reservas/MisReservasVacio'
 import DetalleReserva from './features/reservas/DetalleReserva'
 import ModalesReserva from './features/reservas/ModalesReserva'
 
-// Layout compartido de las pantallas de HU-4
+// HU-5: Operación diaria
+import OperacionDiaria from './h5/OperacionDiaria'
+
+// Layout compartido para HU-4
 function PaginaReservas({
   children,
   nombre = 'Camila Rojas',
@@ -47,10 +50,10 @@ function App() {
           element={<Navigate to="/espacios" replace />}
         />
 
-        {/* HU-2: Catálogo de espacios */}
+        {/* HU-2: Catálogo */}
         {rutasCatalogo}
 
-        {/* HU-4.1: Confirmación de reserva */}
+        {/* HU-4.1: Confirmación */}
         <Route
           path="/reservas/confirmacion"
           element={
@@ -80,7 +83,7 @@ function App() {
           }
         />
 
-        {/* HU-4.4: Detalle de reserva */}
+        {/* HU-4.4: Detalle */}
         <Route
           path="/mis-reservas/detalle"
           element={
@@ -94,6 +97,12 @@ function App() {
         <Route
           path="/reservas/modales"
           element={<ModalesReserva />}
+        />
+
+        {/* HU-5: Operación diaria */}
+        <Route
+          path="/bandeja"
+          element={<OperacionDiaria />}
         />
 
         {/* Página no encontrada */}
