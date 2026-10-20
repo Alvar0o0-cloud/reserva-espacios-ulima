@@ -39,6 +39,7 @@ import ModalesReserva from './features/reservas/ModalesReserva'
 
 // HU-5: Operación diaria
 import OperacionDiaria from './h5/OperacionDiaria'
+import IndiceDemo from './features/demo/IndiceDemo'
 
 // Layout compartido para HU-3
 function PaginaBusqueda({ children }) {
@@ -199,8 +200,13 @@ function App() {
           element={<OperacionDiaria />}
         />
 
-        {/* HU-1: Página no encontrada */}
-        <Route path="*" element={<NotFound />} />
+        
+{/* Página de demostración */}
+<Route path="/demo" element={<IndiceDemo />} />
+
+{/* HU-1: Página no encontrada */}
+<Route path="*" element={<NotFound />} />
+
 
       </Routes>
     </BrowserRouter>
