@@ -1,8 +1,9 @@
-
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap");
 @import "tailwindcss";
 @import "./styles/variables.css";
+@import "./styles/componentes.css";
 
-/* Colores y tipografía de HU-1, compatibles con Tailwind v4 */
+/* Paleta de los mockups, disponible como utilidades de Tailwind (bg-brand, text-muted, …). */
 @theme {
   --color-brand: #136F63;
   --color-brand-dark: #0D5249;
@@ -20,7 +21,6 @@
 
   --font-display: "Manrope", system-ui, sans-serif;
 }
-
 
 /* Configuración global de ReservaUL */
 
@@ -45,8 +45,13 @@ body {
   min-height: 100vh;
 }
 
-/* React ocupa todo el ancho disponible */
 #root {
   width: 100%;
   min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
 }

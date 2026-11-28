@@ -2,13 +2,11 @@ import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import EtiquetaEstado from "./EtiquetaEstado.jsx";
 import ModalCambioEstado from "./ModalCambioEstado.jsx";
-import { useEspacios } from "../contexto/useEspacios.js";
 
 const claseSegunActiva = ({ isActive }) => `cat-pestana ${isActive ? "cat-pestana--activa" : ""}`;
 
 // Migas, título y pestañas comunes a las vistas de edición de un espacio.
 export default function EncabezadoGestion({ espacio, seccion }) {
-  const { reservasVigentes } = useEspacios();
   const [mostrarEstado, setMostrarEstado] = useState(false);
   const base = `/encargado/espacios/${espacio.id_espacio}`;
 
@@ -50,7 +48,6 @@ export default function EncabezadoGestion({ espacio, seccion }) {
       {mostrarEstado && (
         <ModalCambioEstado
           espacio={espacio}
-          reservasVigentes={reservasVigentes[espacio.id_espacio] ?? 0}
           onCerrar={() => setMostrarEstado(false)}
         />
       )}

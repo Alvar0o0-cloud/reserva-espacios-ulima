@@ -1,39 +1,38 @@
+import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext.jsx';
 
-function Footer({ mostrarCorreo = true, rol = 'estudiante' }) {
-  const esEncargado = rol === 'encargado'
+const CONTENEDOR = 'mx-auto w-full max-w-7xl px-4 sm:px-6';
+
+// Pie del mockup: cambia según el rol (el encargado ve su panel y soporte).
+export default function Footer() {
+  const { usuario } = useAuth();
+  const { pathname } = useLocation();
+  const esEncargado = usuario?.rol === 'ENCARGADO';
+  const esLanding = pathname === '/';
 
   return (
-    <footer className="bg-[#142522] text-[#E6EFED]">
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-6">
-
-        {/* Información institucional */}
-        <p className="text-xs text-[#D2DEDA]">
+    <footer id="ayuda" className="mt-auto bg-[#152322] text-xs text-white/75">
+      <div className={`${CONTENEDOR} flex flex-wrap items-center justify-between gap-3 py-5`}>
+        <p>
           {esEncargado
             ? 'Universidad de Lima · Panel de encargado · Campus Monterrico'
-            : 'Universidad de Lima · Campus Monterrico'}
+            : `Universidad de Lima · Campus Monterrico${esLanding ? ' · Av. Javier Prado Este 4600' : ''}`}
         </p>
-
-        {/* Enlaces e información */}
-        <div className="flex flex-wrap items-center gap-6 text-xs text-[#D2DEDA]">
+        <div className="flex flex-wrap gap-6">
           {esEncargado ? (
             <>
               <span>Manual de operación</span>
-              <span>soporte.reservas@ulima.edu.pe</span>
+              <a href="mailto:soporte.reservas@ulima.edu.pe" className="hover:text-white">soporte.reservas@ulima.edu.pe</a>
             </>
           ) : (
             <>
-              <span>Reglamento de uso</span>
-              <span>Mesa de ayuda</span>
-
-              {mostrarCorreo && (
-                <span>reservas@ulima.edu.pe</span>
-              )}
+              <Link to="/#reglas" className="hover:text-white">Reglamento de uso</Link>
+              {(usuario || esLanding) && <a href="mailto:reservas@ulima.edu.pe" className="hover:text-white">Mesa de ayuda</a>}
+              <a href="mailto:reservas@ulima.edu.pe" className="hover:text-white">reservas@ulima.edu.pe</a>
             </>
           )}
         </div>
       </div>
     </footer>
-  )
+  );
 }
-
-export default Footer

@@ -1,0 +1,80 @@
+/* Clases comunes de formularios y tarjetas (estilo de los mockups: esquinas casi rectas,
+   etiquetas en mayúsculas pequeñas y bordes suaves).
+   Van en la capa components para que las utilidades de Tailwind puedan ajustarlas. */
+@layer components {
+  .label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+  }
+
+  .input {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: 4px;
+    background-color: #ffffff;
+    color: var(--color-ink);
+    font-size: 14px;
+    outline: none;
+  }
+
+  .input::placeholder {
+    color: var(--color-muted);
+    opacity: 0.8;
+  }
+
+  .input:focus {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px rgba(19, 111, 99, 0.15);
+  }
+
+  .input:disabled,
+  .input[readonly] {
+    background-color: #eef2f1;
+    color: var(--color-muted);
+  }
+
+  .input-error,
+  .input-error:focus {
+    border-color: var(--color-danger);
+  }
+
+  .input-error:focus {
+    box-shadow: 0 0 0 3px rgba(180, 50, 43, 0.15);
+  }
+
+  .card {
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    background-color: #ffffff;
+  }
+
+  /* Título de sección dentro de una tarjeta (verde, como en los mockups). */
+  .titulo-seccion {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-brand);
+  }
+
+  /* Placeholder de fotografía mientras no haya imágenes reales. */
+  .foto-vacia {
+    display: grid;
+    place-items: center;
+    background: repeating-linear-gradient(135deg, #eef3f2 0 10px, #e4ecea 10px 20px);
+    color: var(--color-muted);
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+  }
+
+  /* Celdas sin disponibilidad del calendario (rayado gris). */
+  .rayado {
+    background: repeating-linear-gradient(135deg, #f1f4f3 0 4px, #e3e8e7 4px 8px);
+  }
+}

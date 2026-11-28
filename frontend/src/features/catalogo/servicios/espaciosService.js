@@ -4,11 +4,12 @@
 // SEDE, TIPO_ESPACIO, ESPACIO, FOTO_ESPACIO, EQUIPAMIENTO, ESPACIO_EQUIPAMIENTO y HORARIO_ATENCION.
 // Este archivo une esas tablas y entrega a las vistas un objeto "espacio" completo.
 //
-// Primera entrega: semilla JSON + localStorage.
-// Segunda entrega: se reemplaza el cuerpo de estas funciones por fetch a la API de Express.
-import semilla from "../../../data/semilla.json";
-import reservasDemo from "../datos/reservasDemo.json";
-import { DIAS_SEMANA, ESTADOS_RESERVA_VIGENTE } from "../constantes.js";
+// Hoy: tablas del almacén local compartido (src/api/almacenLocal.js).
+// Backend: se reemplaza el cuerpo de estas funciones por api.get/post/... (src/api/cliente.js).
+import { guardarTablas, leerTablas, siguienteId, simularRed } from "../../../api/almacenLocal.js";
+import { ErrorApi } from "../../../api/errores.js";
+import { DIAS_SEMANA } from "../constantes.js";
+import { cancelarReservasDeEspacio } from "../../reservas/servicios/reservasService.js";
 import {
   tieneErrores,
   validarCambioEstado,
@@ -17,49 +18,17 @@ import {
   validarHorario,
 } from "../utils/validaciones.js";
 
-const CLAVE_ALMACEN = "reservaul:hu2";
-const TABLAS_HU2 = [
-  "sede",
-  "tipo_espacio",
-  "espacio",
-  "foto_espacio",
-  "equipamiento",
-  "espacio_equipamiento",
-  "horario_atencion",
-];
-
-export class ErrorValidacion extends Error {
+// Error 400 con los errores por campo (misma forma que devolverá el backend).
+export class ErrorValidacion extends ErrorApi {
   constructor(errores, mensaje = "Revisa los datos ingresados.") {
-    super(mensaje);
+    super(400, mensaje, errores);
     this.name = "ErrorValidacion";
-    this.errores = errores;
   }
 }
-
-// Simula la demora de una petición real para que se vean los estados de carga.
-const simularRed = () => new Promise((resolver) => setTimeout(resolver, 200));
-
-// ---------- Lectura y escritura de las tablas ----------
-
-function leerTablas() {
-  try {
-    const guardado = localStorage.getItem(CLAVE_ALMACEN);
-    if (guardado) return JSON.parse(guardado);
-  } catch {
-    // Si el almacenamiento está dañado, se vuelve a la semilla.
-  }
-  return Object.fromEntries(TABLAS_HU2.map((t) => [t, structuredClone(semilla[t] ?? [])]));
-}
-
-function guardarTablas(tablas) {
-  localStorage.setItem(CLAVE_ALMACEN, JSON.stringify(tablas));
-}
-
-const siguienteId = (filas, campo) => filas.reduce((max, f) => Math.max(max, f[campo]), 0) + 1;
 
 function buscarOFallar(tablas, idEspacio) {
   const espacio = tablas.espacio.find((e) => e.id_espacio === idEspacio);
-  if (!espacio) throw new Error("El espacio no existe o fue eliminado.");
+  if (!espacio) throw new ErrorApi(404, "El espacio no existe o fue eliminado.");
   return espacio;
 }
 
@@ -91,6 +60,7 @@ const catalogosDe = (tablas) => ({
 
 // ---------- Consultas ----------
 
+// GET /espacios  (incluye sede, tipo, fotos, equipamiento y horario)
 export async function cargarCatalogo() {
   await simularRed();
   const tablas = leerTablas();
@@ -100,18 +70,24 @@ export async function cargarCatalogo() {
   };
 }
 
-// Lee (no modifica) BLOQUE_HORARIO y RESERVA, que pertenecen a HU-3 y HU-4.
+// GET /espacios/conteo-reservas
+// Lee (no modifica) BLOQUE_HORARIO y RESERVA, que pertenecen a HU-4.
 // La reserva no apunta al espacio: se llega a él a través de su bloque.
+// "Vigente" = confirmada y con el bloque todavía por terminar.
 export async function contarReservas() {
   await simularRed();
-  const espacioDelBloque = new Map(reservasDemo.bloque_horario.map((b) => [b.id_bloque, b.id_espacio]));
+  const tablas = leerTablas();
+  const ahora = new Date();
+  const bloques = new Map(tablas.bloque_horario.map((bl) => [bl.id_bloque, bl]));
   const vigentes = {};
   const totales = {};
-  for (const reserva of reservasDemo.reserva) {
-    const idEspacio = espacioDelBloque.get(reserva.id_bloque);
-    if (idEspacio === undefined) continue;
+  for (const reserva of tablas.reserva) {
+    const bloque = bloques.get(reserva.id_bloque);
+    if (!bloque) continue;
+    const idEspacio = bloque.id_espacio;
     totales[idEspacio] = (totales[idEspacio] ?? 0) + 1;
-    if (ESTADOS_RESERVA_VIGENTE.includes(reserva.estado)) vigentes[idEspacio] = (vigentes[idEspacio] ?? 0) + 1;
+    const fin = new Date(`${bloque.fecha}T${bloque.hora_fin}:00`);
+    if (reserva.estado === "CONFIRMADA" && fin > ahora) vigentes[idEspacio] = (vigentes[idEspacio] ?? 0) + 1;
   }
   return { vigentes, totales };
 }
@@ -160,6 +136,7 @@ function horarioPorDefecto(tablas, idEspacio) {
   });
 }
 
+// POST /espacios
 export async function crearEspacio(datos) {
   await simularRed();
   const tablas = leerTablas();
@@ -174,6 +151,7 @@ export async function crearEspacio(datos) {
   return vistaPorId(tablas, id);
 }
 
+// PUT /espacios/:id
 export async function actualizarDatosGenerales(id, datos) {
   await simularRed();
   const tablas = leerTablas();
@@ -188,6 +166,7 @@ export async function actualizarDatosGenerales(id, datos) {
 }
 
 // filas: [{ nombre, cantidad }]. Si un nombre no existe en EQUIPAMIENTO, se agrega al catálogo.
+// PUT /espacios/:id/equipamiento
 export async function actualizarEquipamiento(id, filas) {
   await simularRed();
   const errores = validarEquipamiento(filas);
@@ -210,6 +189,7 @@ export async function actualizarEquipamiento(id, filas) {
 }
 
 // horario: filas de HORARIO_ATENCION del espacio (una por día).
+// PUT /espacios/:id/horario
 export async function actualizarHorario(id, horario) {
   await simularRed();
   const errores = validarHorario(horario);
@@ -237,26 +217,35 @@ export async function actualizarHorario(id, horario) {
   return vistaPorId(tablas, id);
 }
 
-export async function cambiarEstadoEspacio(id, estadoNuevo) {
+// PATCH /espacios/:id/estado  { estado, motivo }
+// Si el espacio deja de estar disponible, las reservas vigentes se cancelan con el motivo
+// (función de HU-4), para que el estudiante lo vea en su reserva.
+export async function cambiarEstadoEspacio(id, estadoNuevo, motivo = "") {
   await simularRed();
   const tablas = leerTablas();
   const actual = buscarOFallar(tablas, id);
   const error = validarCambioEstado(actual.estado, estadoNuevo);
-  if (error) throw new Error(error);
+  if (error) throw new ErrorApi(409, error);
+  const texto = String(motivo ?? "").trim();
+  if (estadoNuevo !== "DISPONIBLE" && texto.length < 5) {
+    throw new ErrorValidacion({ motivo: "Explica el motivo del cambio (mínimo 5 caracteres)." });
+  }
   tablas.espacio = tablas.espacio.map((e) => (e.id_espacio === id ? { ...e, estado: estadoNuevo } : e));
+  const canceladas = estadoNuevo === "DISPONIBLE" ? 0 : cancelarReservasDeEspacio(tablas, id, texto);
   guardarTablas(tablas);
-  return vistaPorId(tablas, id);
+  return { espacio: vistaPorId(tablas, id), canceladas };
 }
 
 // Solo se elimina un espacio que nunca tuvo reservas: en la base de datos, las reservas
 // (incluso las antiguas) lo referencian a través de BLOQUE_HORARIO. Para el resto, "dar de baja".
+// DELETE /espacios/:id
 export async function eliminarEspacio(id) {
   const { totales } = await contarReservas();
   const tablas = leerTablas();
   const espacio = buscarOFallar(tablas, id);
   const cantidad = totales[id] ?? 0;
   if (cantidad > 0) {
-    throw new Error(`${espacio.codigo} tiene ${cantidad} reservas registradas y no se puede eliminar. Puedes darlo de baja.`);
+    throw new ErrorApi(409, `${espacio.codigo} tiene ${cantidad} reservas registradas y no se puede eliminar. Puedes darlo de baja.`);
   }
   tablas.espacio = tablas.espacio.filter((e) => e.id_espacio !== id);
   tablas.foto_espacio = tablas.foto_espacio.filter((f) => f.id_espacio !== id);
@@ -265,7 +254,3 @@ export async function eliminarEspacio(id) {
   guardarTablas(tablas);
 }
 
-// Útil para las demos: vuelve a los datos de la semilla.
-export function restablecerDatosDemo() {
-  localStorage.removeItem(CLAVE_ALMACEN);
-}

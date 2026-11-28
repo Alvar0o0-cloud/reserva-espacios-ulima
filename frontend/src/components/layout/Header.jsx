@@ -1,172 +1,102 @@
+import { useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import Logo from './Logo.jsx';
+import SelectorCampus from './SelectorCampus.jsx';
+import RoleBadge from '../ui/RoleBadge.jsx';
+import { claseBoton } from '../ui/estilosBoton.js';
+import { rutaInicioPorRol, useAuth } from '../../context/AuthContext.jsx';
 
-
-import { Link, useLocation } from 'react-router-dom'
-
-const menus = {
-  visitante: [
-    'Espacios',
-    'Reglas de uso',
-    'Ayuda',
+// Menú por rol, como en los mockups. Solo vistas dentro del alcance (HU-1 a HU-4).
+const MENUS = {
+  VISITANTE: [
+    ['/espacios', 'Espacios'],
+    ['/#reglas', 'Reglas de uso'],
+    ['/#ayuda', 'Ayuda'],
   ],
-  estudiante: [
-    'Buscar espacios',
-    'Mis reservas',
-    'Mis incidencias',
-    'Mi cuenta',
+  ESTUDIANTE: [
+    ['/buscar', 'Buscar espacios'],
+    ['/mis-reservas', 'Mis reservas'],
+    ['/mi-cuenta', 'Mi cuenta'],
   ],
-  encargado: [
-    'Espacios',
-    'Bandeja del día',
-    'Bloqueos',
-    'Incidencias',
-  ],
-  administrador: [
-    'Espacios',
-    'Bandeja del día',
-    'Incidencias',
-    'Tablero',
-    'Usuarios',
-    'Configuración',
-  ],
-}
+  ENCARGADO: [['/encargado/espacios', 'Espacios']],
+};
 
-// Rutas existentes en nuestra aplicación
-const rutasPorRol = {
-  visitante: {
-    Espacios: '/espacios',
-  },
-  estudiante: {
-    'Buscar espacios': '/buscar',
-    'Mis reservas': '/mis-reservas',
-    'Mi cuenta': '/mi-cuenta',
-  },
-  encargado: {
-    Espacios: '/encargado/espacios',
-    'Bandeja del día': '/bandeja',
-  },
-  administrador: {},
-}
+const claseEnlace = ({ isActive }) => `text-sm ${isActive ? 'font-semibold text-brand' : 'text-muted hover:text-brand'}`;
 
-function Header({
-  rol = 'estudiante',
-  nombre = 'Camila Rojas',
-  seccionActiva = 'Mis reservas',
-}) {
-  const opciones = menus[rol] ?? menus.visitante
-  const rutas = rutasPorRol[rol] ?? rutasPorRol.visitante
-  const { pathname } = useLocation()
+const CONTENEDOR ='mx-auto w-full max-w-7xl px-4 sm:px-6';
 
-  const iniciales = nombre
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((palabra) => palabra.charAt(0).toUpperCase())
-    .join('')
+export default function Header() {
+  const { usuario, logout } = useAuth();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const rol = usuario?.rol ?? 'VISITANTE';
+  const enlaces = MENUS[rol] ?? MENUS.VISITANTE;
 
-  const mostrarCampus =
-    rol === 'encargado' ||
-    (rol === 'estudiante' && pathname === '/mis-reservas')
+  const iniciales = usuario ? `${usuario.nombres[0]}${usuario.apellidos[0]}`.toUpperCase() : '';
+  const nombreCorto = usuario ? `${usuario.nombres.split(' ')[0]} ${usuario.apellidos.split(' ')[0]}` : '';
+  // Como en los mockups: en el login no se repite "Ingresar" ni en el registro "Crear cuenta".
+  const mostrarIngresar = pathname !== '/login';
+  const mostrarCrearCuenta = !pathname.startsWith('/registro');
+
+  function cerrarSesion() {
+    setMenuAbierto(false);
+    logout();
+    navigate('/login');
+  }
 
   return (
-    <header className="w-full border-b border-[#DEE5E4] bg-white">
-      <div className="flex w-full flex-wrap items-center justify-between gap-4 px-8 py-4">
-
-        {/* Logo y navegación */}
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-          <Link
-            to="/"
-            className="text-xl font-bold text-[#136F63]"
-          >
-            ReservaUL
-          </Link>
-
-          <nav
-            aria-label="Navegación principal"
-            className="flex flex-wrap items-center gap-5"
-          >
-            {opciones.map((opcion) => {
-              const ruta = rutas[opcion]
-
-              const clases =
-                opcion === seccionActiva
-                  ? 'text-sm font-semibold text-[#136F63]'
-                  : 'text-sm text-[#6A7A78]'
-
-              if (ruta) {
-                return (
-                  <Link
-                    key={opcion}
-                    to={ruta}
-                    className={`${clases} hover:text-[#136F63]`}
-                  >
-                    {opcion}
-                  </Link>
-                )
-              }
-
-              return (
-                <span
-                  key={opcion}
-                  className={`${clases} cursor-default`}
-                >
-                  {opcion}
-                </span>
-              )
-            })}
+    <header className="border-b border-line bg-white">
+      <div className={`${CONTENEDOR} flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3`}>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+          <Logo to={usuario ? rutaInicioPorRol(rol) : '/'} />
+          <nav className="flex flex-wrap items-center gap-x-6 gap-y-1" aria-label="Principal">
+            {enlaces.map(([ruta, texto]) =>
+              ruta.includes('#') ? (
+                <Link key={ruta} to={ruta} className="text-sm text-muted hover:text-brand">{texto}</Link>
+              ) : (
+                <NavLink key={ruta} to={ruta} end={ruta === '/espacios'} className={claseEnlace}>{texto}</NavLink>
+              ),
+            )}
           </nav>
         </div>
 
-        {/* Información de usuario */}
-        <div className="ml-auto flex shrink-0 items-center gap-3">
-
-          {mostrarCampus && (
-            <select
-              aria-label="Campus"
-              defaultValue="Monterrico"
-              className="rounded-md border border-[#DEE5E4] bg-white px-3 py-2 text-xs text-[#152322]"
-            >
-              <option value="Monterrico">
-                Campus Monterrico
-              </option>
-            </select>
-          )}
-
-          {rol !== 'visitante' ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <SelectorCampus />
+          {usuario ? (
             <>
-              <span className="rounded-[3px] bg-[#E2F1EE] px-3 py-1 text-xs font-bold uppercase text-[#0D5249]">
-                {rol}
-              </span>
-
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E2F1EE] text-xs font-bold text-[#0D5249]">
-                {iniciales}
-              </div>
-
-              <div className="flex items-center gap-1">
-                <span className="text-sm font-medium text-[#152322]">
-                  {nombre}
-                </span>
-
-                <span
-                  aria-hidden="true"
-                  className="text-xs text-[#152322]"
+              <RoleBadge role={rol} />
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setMenuAbierto((v) => !v)}
+                  aria-expanded={menuAbierto}
+                  aria-haspopup="menu"
+                  className="flex items-center gap-2 rounded-[4px] px-1.5 py-1 hover:bg-page"
                 >
-                  ▾
-                </span>
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-light text-[11px] font-bold text-brand-dark">{iniciales}</span>
+                  <span className="text-sm font-medium text-ink">{nombreCorto} ▾</span>
+                </button>
+                {menuAbierto && (
+                  <div role="menu" className="absolute right-0 z-30 mt-2 w-48 rounded-[4px] border border-line bg-white py-1 shadow-lg">
+                    <Link role="menuitem" to="/mi-cuenta" onClick={() => setMenuAbierto(false)} className="block px-4 py-2 text-sm hover:bg-page">
+                      Mi cuenta
+                    </Link>
+                    <button role="menuitem" type="button" onClick={cerrarSesion} className="block w-full px-4 py-2 text-left text-sm text-danger hover:bg-page">
+                      Cerrar sesión
+                    </button>
+                  </div>
+                )}
               </div>
             </>
           ) : (
-            <Link
-              to="/login"
-              className="text-sm font-medium text-[#136F63] hover:underline"
-            >
-              Ingresar
-            </Link>
+            <>
+              {mostrarIngresar && <Link to="/login" className={claseBoton('outline', 'px-4 py-2 text-xs')}>Ingresar</Link>}
+              {mostrarCrearCuenta && <Link to="/registro" className={claseBoton('primary', 'px-4 py-2 text-xs')}>Crear cuenta</Link>}
+            </>
           )}
-
         </div>
       </div>
     </header>
-  )
+  );
 }
-
-export default Header

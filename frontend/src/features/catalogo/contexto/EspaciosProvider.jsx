@@ -69,10 +69,12 @@ export function EspaciosProvider({ children }) {
     return actualizado;
   }
 
-  async function cambiarEstado(id, estadoNuevo) {
-    const actualizado = await servicio.cambiarEstadoEspacio(id, estadoNuevo);
-    reemplazarEnLista(actualizado);
-    return actualizado;
+  // Devuelve { espacio, canceladas }. Si se cancelaron reservas, se recalcula el conteo.
+  async function cambiarEstado(id, estadoNuevo, motivo) {
+    const resultado = await servicio.cambiarEstadoEspacio(id, estadoNuevo, motivo);
+    reemplazarEnLista(resultado.espacio);
+    if (resultado.canceladas > 0) setReservas(await servicio.contarReservas());
+    return resultado;
   }
 
   async function eliminar(id) {

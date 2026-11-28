@@ -133,10 +133,11 @@ function EditorEquipamiento({ espacio }) {
                       <td className="cat-num">
                         <button
                           type="button"
-                          className="cat-boton cat-boton--chico cat-boton--peligro-texto"
+                          className="cat-boton cat-boton--texto cat-boton--peligro-texto"
                           onClick={() => quitar(i)}
+                          aria-label={`Eliminar ${fila.nombre}`}
                         >
-                          Quitar
+                          Eliminar
                         </button>
                       </td>
                     </tr>
@@ -210,8 +211,8 @@ function EditorEquipamiento({ espacio }) {
         <aside className="cat-tarjeta cat-tarjeta--lateral">
           <h2 className="cat-tarjeta__titulo">Para qué sirve</h2>
           <p>
-            El equipamiento registrado alimenta los filtros de búsqueda de los estudiantes y el formulario de
-            incidencias.
+            El equipamiento registrado alimenta los filtros de búsqueda de los estudiantes y se muestra en la ficha
+            pública del espacio.
           </p>
           <p className="cat-texto-secundario">
             Si escribes un ítem que no está en la lista de sugerencias, se agrega al catálogo general de equipamiento.

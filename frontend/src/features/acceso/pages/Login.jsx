@@ -1,101 +1,94 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { PublicLayout } from '../components/Layouts.jsx';
-import Field, { PasswordField } from '../components/Field.jsx';
-import Button from '../components/Button.jsx';
-import Alert from '../components/Alert.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
-import { isUlimaEmail } from '../lib.js';
-
-const MAX_ATTEMPTS = 4;
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import Field, { PasswordField } from '../../../components/ui/Field.jsx';
+import Button from '../../../components/ui/Button.jsx';
+import Alert from '../../../components/ui/Alert.jsx';
+import { rutaInicioPorRol, useAuth } from '../../../context/AuthContext.jsx';
+import { esCorreoUlima } from '../../../constantes/reglas.js';
 
 export default function Login() {
-  const { login } = useAuth();
+  const { usuario, login } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ email: '', password: '', remember: false });
-  const [errors, setErrors] = useState({});
-  const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(0);
+  const { state } = useLocation();
+  const [form, setForm] = useState({ correo: '', contrasena: '', recordar: false });
+  const [errores, setErrores] = useState({});
+  const [errorGeneral, setErrorGeneral] = useState('');
+  const [cargando, setCargando] = useState(false);
 
-  const remaining = MAX_ATTEMPTS - failed;
-  const locked = remaining <= 0;
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  // Si ya hay sesión, no tiene sentido mostrar el formulario.
+  if (usuario) return <Navigate to={rutaInicioPorRol(usuario.rol)} replace />;
+
+  const set = (campo) => (e) => setForm({ ...form, [campo]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    const next = {};
-    if (!isUlimaEmail(form.email)) next.email = 'Usa tu correo institucional @ulima.edu.pe.';
-    if (!form.password) next.password = 'Ingresa tu contraseña.';
-    setErrors(next);
-    if (Object.keys(next).length) return;
+    const nuevos = {};
+    if (!esCorreoUlima(form.correo)) nuevos.correo = 'Usa tu correo institucional @ulima.edu.pe.';
+    if (!form.contrasena) nuevos.contrasena = 'Ingresa tu contraseña.';
+    setErrores(nuevos);
+    setErrorGeneral('');
+    if (Object.keys(nuevos).length) return;
 
-    setLoading(true);
-    const res = await login(form.email, form.password);
-    setLoading(false);
-
-    if (res.ok) {
-      navigate(res.user.role === 'ENCARGADO' ? '/espacios' : '/buscar');
-    } else {
-      setFailed((n) => n + 1);
-      setErrors({ password: 'Verifica tu contraseña.' });
+    setCargando(true);
+    try {
+      const u = await login(form.correo, form.contrasena, form.recordar);
+      navigate(state?.desde ?? rutaInicioPorRol(u.rol), { replace: true });
+    } catch (err) {
+      setErrorGeneral(err.message);
+      if (err.status === 401) setErrores({ contrasena: 'Verifica tu contraseña.' });
+      setCargando(false);
     }
   };
 
   return (
-    <PublicLayout hideLogin>
-      <div className="grid min-h-[calc(100vh-64px-60px)] lg:grid-cols-2">
-        {/* Panel lateral */}
-        <aside className="hidden flex-col justify-end bg-brand-dark p-14 text-white lg:flex">
-          <blockquote className="max-w-md font-display text-3xl font-bold leading-snug">
+    <div className="grid min-h-[calc(100vh-64px-60px)] lg:grid-cols-2">
+      {/* Fotografía con testimonio (mockup 1.2) */}
+      <aside className="foto-vacia relative hidden lg:block">
+        <span className="absolute inset-0 grid place-items-center">fotografía · estudiantes en sala</span>
+        <figure className="absolute bottom-8 left-8 max-w-sm rounded-[6px] bg-white p-4 text-ink shadow-md [font-family:var(--font-body)]">
+          <blockquote className="font-display text-base font-semibold leading-snug">
             «Reservamos la sala E-201 todos los martes para el trabajo del curso.»
           </blockquote>
-          <p className="mt-5 text-sm text-white/70">Camila Rojas · Ingeniería de Sistemas</p>
-        </aside>
+          <figcaption className="mt-2 text-xs text-muted">Camila Rojas · Ingeniería de Sistemas</figcaption>
+        </figure>
+      </aside>
 
-        {/* Formulario */}
-        <section className="grid place-items-center px-6 py-12">
-          <form onSubmit={onSubmit} noValidate className="w-full max-w-md">
-            <h1 className="text-3xl font-extrabold">Iniciar sesión</h1>
-            <p className="mt-2 text-sm text-muted">Usa tu correo institucional @ulima.edu.pe</p>
+      <section className="grid place-items-center px-4 py-12 sm:px-6">
+        <form onSubmit={onSubmit} noValidate className="w-full max-w-md">
+          <h1 className="text-3xl font-extrabold">Iniciar sesión</h1>
+          <p className="mt-2 text-sm text-muted">Usa tu correo institucional @ulima.edu.pe</p>
 
-            {failed > 0 && (
-              <Alert tone="error" title="Error de credenciales" className="mt-6">
-                {locked
-                  ? 'Superaste los intentos permitidos. Tu cuenta quedó bloqueada temporalmente.'
-                  : `Correo o contraseña incorrectos. Te quedan ${remaining} intentos antes del bloqueo temporal.`}
-              </Alert>
-            )}
+          {errorGeneral && <Alert tone="error" className="mt-6">{errorGeneral}</Alert>}
 
-            <div className="mt-6 space-y-5">
-              <Field
-                label="Correo institucional" type="email" autoComplete="email"
-                placeholder="nombre.apellido@ulima.edu.pe"
-                value={form.email} onChange={set('email')} error={errors.email} disabled={locked}
-              />
-              <PasswordField
-                autoComplete="current-password" placeholder="••••••••"
-                value={form.password} onChange={set('password')} error={errors.password} disabled={locked}
-              />
-            </div>
+          <div className="mt-6 space-y-5">
+            <Field
+              label="Correo institucional" type="email" autoComplete="email"
+              placeholder="nombre.apellido@ulima.edu.pe"
+              value={form.correo} onChange={set('correo')} error={errores.correo}
+            />
+            <PasswordField
+              autoComplete="current-password" placeholder="••••••••"
+              value={form.contrasena} onChange={set('contrasena')} error={errores.contrasena}
+            />
+          </div>
 
-            <div className="mt-4 flex items-center justify-between text-sm">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" checked={form.remember} onChange={set('remember')} className="h-4 w-4 accent-brand" />
-                Recordarme
-              </label>
-              <Link to="/recuperar" className="font-semibold text-brand hover:text-brand-dark">¿Olvidaste tu contraseña?</Link>
-            </div>
+          <div className="mt-4 flex items-center justify-between text-sm">
+            <label className="flex items-center gap-2 text-muted">
+              <input type="checkbox" checked={form.recordar} onChange={set('recordar')} className="h-4 w-4 accent-brand" />
+              Recordarme
+            </label>
+            <Link to="/recuperar" className="font-semibold text-brand hover:text-brand-dark">¿Olvidaste tu contraseña?</Link>
+          </div>
 
-            <Button type="submit" loading={loading} loadingText="Verificando…" disabled={locked} className="mt-6 w-full">
-              Ingresar
-            </Button>
+          <Button type="submit" loading={cargando} loadingText="Verificando…" className="mt-6 w-full">
+            Ingresar
+          </Button>
 
-            <p className="mt-6 text-center text-sm text-muted">
-              ¿No tienes cuenta? <Link to="/registro" className="font-semibold text-brand hover:text-brand-dark">Regístrate</Link>
-            </p>
-          </form>
-        </section>
-      </div>
-    </PublicLayout>
+          <p className="mt-6 text-center text-sm text-muted">
+            ¿No tienes cuenta? <Link to="/registro" className="font-semibold text-brand hover:text-brand-dark">Regístrate</Link>
+          </p>
+        </form>
+      </section>
+    </div>
   );
 }
