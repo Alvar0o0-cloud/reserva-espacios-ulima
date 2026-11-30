@@ -1,88 +1,131 @@
-import { useState } from 'react';
-import { AppLayout } from '../components/Layouts.jsx';
-import Field, { PasswordField, SelectField } from '../components/Field.jsx';
-import Button from '../components/Button.jsx';
-import Alert from '../components/Alert.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
-import { careers, cycles } from '../data/spaces.js';
-import { hasMinUpperNumber } from '../lib.js';
+import { useEffect, useState } from 'react';
+import Field, { PasswordField, SelectField } from '../../../components/ui/Field.jsx';
+import Button from '../../../components/ui/Button.jsx';
+import Alert from '../../../components/ui/Alert.jsx';
+import { useAuth } from '../../../context/AuthContext.jsx';
+import { actualizarPerfil, cambiarContrasena } from '../servicios/authService.js';
+import { resumenSemanal } from '../../reservas/servicios/reservasService.js';
+import { CARRERAS, CICLOS, REGLA_CONTRASENA, esContrasenaValida } from '../../../constantes/reglas.js';
+import { formatoCorto } from '../../../utils/fechas.js';
+
+const datosIniciales = (u) => ({
+  nombres: u.nombres,
+  apellidos: u.apellidos,
+  carrera: u.carrera || CARRERAS[0],
+  ciclo: u.ciclo || CICLOS[0],
+});
 
 export default function Account() {
-  const { user } = useAuth();
-  const initial = { nombres: user.nombres, apellidos: user.apellidos, carrera: user.carrera || careers[0], ciclo: user.ciclo || cycles[0] };
-  const [data, setData] = useState(initial);
-  const [saved, setSaved] = useState(false);
+  const { usuario, actualizarUsuario } = useAuth();
+  const esEstudiante = usuario.rol === 'ESTUDIANTE';
+  const [datos, setDatos] = useState(() => datosIniciales(usuario));
+  const [erroresDatos, setErroresDatos] = useState({});
+  const [avisoDatos, setAvisoDatos] = useState(null);
+  const [guardandoDatos, setGuardandoDatos] = useState(false);
+
   const [pw, setPw] = useState({ actual: '', nueva: '', confirmar: '' });
-  const [pwErr, setPwErr] = useState({});
-  const [pwOk, setPwOk] = useState(false);
+  const [erroresPw, setErroresPw] = useState({});
+  const [avisoPw, setAvisoPw] = useState(null);
+  const [guardandoPw, setGuardandoPw] = useState(false);
 
-  const set = (k) => (e) => { setSaved(false); setData({ ...data, [k]: e.target.value }); };
+  const [uso, setUso] = useState(null);
+  useEffect(() => {
+    if (esEstudiante) resumenSemanal(usuario.id_usuario).then(setUso);
+  }, [esEstudiante, usuario.id_usuario]);
 
-  const updatePassword = (e) => {
+  const set = (k) => (e) => { setAvisoDatos(null); setDatos({ ...datos, [k]: e.target.value }); };
+
+  const guardarDatos = async (e) => {
     e.preventDefault();
-    const next = {};
-    if (!pw.actual) next.actual = 'Ingresa tu contraseña actual.';
-    if (!hasMinUpperNumber(pw.nueva)) next.nueva = 'Usa mínimo 8 caracteres, una mayúscula y un número.';
-    if (pw.nueva !== pw.confirmar) next.confirmar = 'Las contraseñas no coinciden.';
-    setPwErr(next);
-    setPwOk(false);
-    if (!Object.keys(next).length) { setPwOk(true); setPw({ actual: '', nueva: '', confirmar: '' }); } // llamada a tu API
+    setGuardandoDatos(true);
+    setErroresDatos({});
+    try {
+      const actualizado = await actualizarPerfil(usuario.id_usuario, datos);
+      actualizarUsuario(actualizado);
+      setAvisoDatos({ tono: 'success', texto: 'Cambios guardados.' });
+    } catch (err) {
+      setErroresDatos(err.errores ?? {});
+      setAvisoDatos({ tono: 'error', texto: err.message });
+    } finally {
+      setGuardandoDatos(false);
+    }
   };
 
-  const used = 5, max = 8;
+  const guardarContrasena = async (e) => {
+    e.preventDefault();
+    const nuevos = {};
+    if (!pw.actual) nuevos.actual = 'Ingresa tu contraseña actual.';
+    if (!esContrasenaValida(pw.nueva)) nuevos.nueva = REGLA_CONTRASENA;
+    if (pw.nueva !== pw.confirmar) nuevos.confirmar = 'Las contraseñas no coinciden.';
+    setErroresPw(nuevos);
+    setAvisoPw(null);
+    if (Object.keys(nuevos).length) return;
+    setGuardandoPw(true);
+    try {
+      await cambiarContrasena(usuario.id_usuario, pw.actual, pw.nueva);
+      setPw({ actual: '', nueva: '', confirmar: '' });
+      setAvisoPw({ tono: 'success', texto: 'Contraseña actualizada.' });
+    } catch (err) {
+      setErroresPw(err.errores ?? {});
+      setAvisoPw({ tono: 'error', texto: err.message });
+    } finally {
+      setGuardandoPw(false);
+    }
+  };
 
+  const uso_ = uso && (
+    <section className="card p-5">
+      <p className="label">Uso de la semana ({formatoCorto(uso.lunes)} – {formatoCorto(uso.domingo)})</p>
+      <p className="font-display text-xl font-extrabold">{uso.horasUsadas} de {uso.tope} horas reservadas</p>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-brand-light" role="progressbar" aria-valuenow={uso.horasUsadas} aria-valuemin={0} aria-valuemax={uso.tope}>
+        <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (uso.horasUsadas / uso.tope) * 100)}%` }} />
+      </div>
+      <p className="mt-3 text-xs text-muted">Te quedan {uso.horasRestantes} horas para reservar esta semana.</p>
+    </section>
+  );
+
+  // Mockup 1.6: datos personales a la izquierda; contraseña y uso de la semana a la derecha.
   return (
-    <AppLayout>
-      <div className="mx-auto max-w-[1100px] px-6 py-10 lg:px-10">
-        <h1 className="text-3xl font-extrabold">Mi cuenta</h1>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <h1 className="text-3xl font-extrabold">Mi cuenta</h1>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="space-y-6">
-            {/* Datos personales */}
-            <form className="card p-6" onSubmit={(e) => { e.preventDefault(); setSaved(true); }}>
-              <h2 className="text-lg font-bold">Datos personales</h2>
-              {saved && <Alert tone="success" className="mt-4">Cambios guardados.</Alert>}
-              <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                <Field label="Nombres" value={data.nombres} onChange={set('nombres')} />
-                <Field label="Apellidos" value={data.apellidos} onChange={set('apellidos')} />
-                <Field className="sm:col-span-2" label="Correo institucional" value={user.email || 'camila.rojas@ulima.edu.pe'} disabled hint="No editable." readOnly />
-                <Field label="Código" value={user.codigo || '—'} disabled readOnly />
-                <span className="hidden sm:block" />
-                <SelectField label="Carrera" options={careers} value={data.carrera} onChange={set('carrera')} />
-                <SelectField label="Ciclo" options={cycles} value={data.ciclo} onChange={set('ciclo')} />
-              </div>
-              <div className="mt-6 flex justify-end gap-3">
-                <Button type="button" variant="outline" onClick={() => { setData(initial); setSaved(false); }}>Descartar</Button>
-                <Button type="submit">Guardar cambios</Button>
-              </div>
-            </form>
-
-            {/* Cambiar contraseña */}
-            <form className="card p-6" onSubmit={updatePassword} noValidate>
-              <h2 className="text-lg font-bold">Cambiar contraseña</h2>
-              {pwOk && <Alert tone="success" className="mt-4">Contraseña actualizada.</Alert>}
-              <div className="mt-5 space-y-5">
-                <PasswordField label="Contraseña actual" value={pw.actual} onChange={(e) => setPw({ ...pw, actual: e.target.value })} error={pwErr.actual} autoComplete="current-password" />
-                <PasswordField label="Nueva contraseña" value={pw.nueva} onChange={(e) => setPw({ ...pw, nueva: e.target.value })} error={pwErr.nueva} hint="Mínimo 8 caracteres, una mayúscula y un número." autoComplete="new-password" />
-                <PasswordField label="Confirmar nueva contraseña" value={pw.confirmar} onChange={(e) => setPw({ ...pw, confirmar: e.target.value })} error={pwErr.confirmar} autoComplete="new-password" />
-              </div>
-              <div className="mt-6 flex justify-end">
-                <Button type="submit">Actualizar contraseña</Button>
-              </div>
-            </form>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <form className="card p-6" onSubmit={guardarDatos} noValidate>
+          <h2 className="titulo-seccion">Datos personales</h2>
+          {avisoDatos && <Alert tone={avisoDatos.tono} className="mt-4">{avisoDatos.texto}</Alert>}
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <Field label="Nombres" value={datos.nombres} onChange={set('nombres')} error={erroresDatos.nombres} />
+            <Field label="Apellidos" value={datos.apellidos} onChange={set('apellidos')} error={erroresDatos.apellidos} />
+            <Field label="Correo institucional" value={usuario.correo} disabled hint="No editable." readOnly />
+            {esEstudiante && (
+              <>
+                <Field label="Código" value={usuario.codigo || '—'} disabled readOnly />
+                <SelectField label="Carrera" options={CARRERAS} value={datos.carrera} onChange={set('carrera')} error={erroresDatos.carrera} />
+                <SelectField label="Ciclo" options={CICLOS} value={datos.ciclo} onChange={set('ciclo')} error={erroresDatos.ciclo} />
+              </>
+            )}
           </div>
+          <div className="mt-6 flex justify-end gap-3">
+            <Button type="button" variant="ghost" onClick={() => { setDatos(datosIniciales(usuario)); setAvisoDatos(null); setErroresDatos({}); }}>Descartar</Button>
+            <Button type="submit" loading={guardandoDatos} loadingText="Guardando…">Guardar cambios</Button>
+          </div>
+        </form>
 
-          {/* Uso de la semana */}
-          <aside className="card h-fit p-6">
-            <p className="label">Uso de la semana (14/09 – 19/09)</p>
-            <p className="font-display text-3xl font-extrabold">{used} <span className="text-base font-semibold text-muted">de {max} horas reservadas</span></p>
-            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={used} aria-valuemin={0} aria-valuemax={max}>
-              <div className="h-full rounded-full bg-brand" style={{ width: `${(used / max) * 100}%` }} />
+        <div className="space-y-6">
+          <form className="card p-6" onSubmit={guardarContrasena} noValidate>
+            <h2 className="titulo-seccion">Cambiar contraseña</h2>
+            {avisoPw && <Alert tone={avisoPw.tono} className="mt-4">{avisoPw.texto}</Alert>}
+            <div className="mt-5 space-y-4">
+              <PasswordField label="Contraseña actual" value={pw.actual} onChange={(e) => setPw({ ...pw, actual: e.target.value })} error={erroresPw.actual} autoComplete="current-password" />
+              <PasswordField label="Nueva contraseña" value={pw.nueva} onChange={(e) => setPw({ ...pw, nueva: e.target.value })} error={erroresPw.nueva} hint={REGLA_CONTRASENA} autoComplete="new-password" />
+              <PasswordField label="Confirmar nueva contraseña" value={pw.confirmar} onChange={(e) => setPw({ ...pw, confirmar: e.target.value })} error={erroresPw.confirmar} autoComplete="new-password" />
             </div>
-            <p className="mt-5 text-sm text-warning">1 inasistencia acumulada.</p>
-          </aside>
+            <Button type="submit" loading={guardandoPw} loadingText="Actualizando…" className="mt-5 w-full">Actualizar contraseña</Button>
+          </form>
+
+          {esEstudiante && (uso_ || <p className="text-sm text-muted">Cargando uso de la semana…</p>)}
         </div>
       </div>
-    </AppLayout>
+    </div>
   );
 }

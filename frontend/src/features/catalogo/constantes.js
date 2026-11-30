@@ -37,9 +37,6 @@ export const TRANSICIONES = {
   BAJA: ["DISPONIBLE"],
 };
 
-// RESERVA.estado que cuentan como "vigentes" en el listado.
-export const ESTADOS_RESERVA_VIGENTE = ["CONFIRMADA", "EN_CURSO"];
-
 // HORARIO_ATENCION.dia_semana
 export const DIAS_SEMANA = [
   { clave: "LUNES", etiqueta: "Lunes" },
@@ -63,7 +60,7 @@ export const LIMITE_FOTOS = 6;
 
 export const REGLAS_USO = [
   "Presenta tu carné al ingresar.",
-  "Tolerancia de 15 minutos.",
+  "Cancela hasta 2 horas antes del inicio si no podrás asistir.",
   "No se permiten alimentos ni bebidas.",
-  "Reporta cualquier equipo con fallas.",
+  "Deja el espacio ordenado y avisa al encargado si algo falla.",
 ];

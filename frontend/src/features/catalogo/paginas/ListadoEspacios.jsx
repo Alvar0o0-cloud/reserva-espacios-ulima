@@ -255,7 +255,6 @@ export default function ListadoEspacios() {
       {espacioParaEstado && (
         <ModalCambioEstado
           espacio={espacioParaEstado}
-          reservasVigentes={reservasVigentes[espacioParaEstado.id_espacio] ?? 0}
           onCerrar={() => setEspacioParaEstado(null)}
         />
       )}

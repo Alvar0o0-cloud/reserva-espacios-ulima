@@ -1,16 +1,12 @@
 import { Outlet } from "react-router-dom";
-import Layout from "../../../components/layout/Layout";
 import AvisoFlotante from "./AvisoFlotante.jsx";
 
-// Usa el Layout compartido del grupo (cabecera y pie comunes).
-// El rol y el nombre son fijos mientras HU-1 no entregue el usuario autenticado (AuthContext).
-export default function LayoutCatalogo({ rol, nombre, seccionActiva }) {
+// Envoltorio de estilos de HU-2 (clases cat-*). La cabecera y el pie los pone el Layout común.
+export default function LayoutCatalogo() {
   return (
-    <Layout rol={rol} nombre={nombre} seccionActiva={seccionActiva}>
-      <div className="cat-app">
-        <Outlet />
-        <AvisoFlotante />
-      </div>
-    </Layout>
+    <div className="cat-app">
+      <Outlet />
+      <AvisoFlotante />
+    </div>
   );
 }

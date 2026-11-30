@@ -1,7 +1,6 @@
 /* Estilos de HU-2 · Catálogo de espacios (CSS propio, conviven con Tailwind del grupo).
    Paleta y tipografía tomadas de los mockups (Tema 2). Todas las clases usan el
    prefijo cat- para no chocar con los estilos de las demás historias. */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap");
 
 .cat-app {
   /* Se apoyan en las variables comunes del grupo (src/styles/variables.css). */
@@ -17,13 +16,14 @@
   --cat-advertencia: var(--color-warning, #b7791f);
   --cat-error: var(--color-error, #b4322b);
   --cat-info: var(--color-info, #3b6fa8);
-  --cat-radio: 8px;
+  --cat-radio: 4px; /* esquinas casi rectas, como el resto de la aplicación */
+  --cat-radio-tarjeta: 6px;
   --cat-fuente-titulos: var(--font-heading, "Manrope"), system-ui, sans-serif;
   --cat-fuente-cuerpo: var(--font-body, "Inter"), system-ui, sans-serif;
 
   color: var(--cat-tinta);
   font-family: var(--cat-fuente-cuerpo);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
   letter-spacing: normal;
   text-align: left;
@@ -42,7 +42,7 @@
   line-height: 1.2;
 }
 .cat-app :where(h1) { font-size: 1.75rem; font-weight: 800; }
-.cat-app :where(h2) { font-size: 1.1rem; font-weight: 700; }
+.cat-app :where(h2) { font-size: 1.1rem; font-weight: 700; color: var(--cat-verde); }
 .cat-app :where(p) { margin: 0; }
 .cat-app :where(a) { color: var(--cat-verde); }
 
@@ -89,10 +89,10 @@
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  padding: 0.6rem 1.1rem;
+  padding: 0.6rem 1rem;
   border: 1px solid transparent;
   border-radius: var(--cat-radio);
-  font: 600 0.9rem var(--cat-fuente-cuerpo);
+  font: 600 0.875rem var(--cat-fuente-cuerpo);
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
@@ -100,12 +100,13 @@
 .cat-boton:disabled { opacity: 0.5; cursor: not-allowed; }
 .cat-boton--primario { background: var(--cat-verde); color: #fff !important; }
 .cat-boton--primario:hover:not(:disabled) { background: var(--cat-verde-oscuro); }
+/* Secundario = borde verde (mockup: "Cancelar", "Limpiar filtros", "Guardar borrador"). */
 .cat-boton--secundario {
   background: var(--cat-superficie);
-  border-color: var(--cat-borde);
-  color: var(--cat-tinta) !important;
+  border-color: var(--cat-verde);
+  color: var(--cat-verde) !important;
 }
-.cat-boton--secundario:hover:not(:disabled) { border-color: var(--cat-verde); }
+.cat-boton--secundario:hover:not(:disabled) { background: var(--cat-verde-claro); }
 .cat-boton--peligro { background: var(--cat-error); color: #fff !important; }
 .cat-boton--texto {
   background: none;
@@ -114,10 +115,10 @@
 }
 .cat-boton--chico {
   padding: 0.3rem 0.65rem;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   background: var(--cat-superficie);
   border-color: var(--cat-borde);
-  color: var(--cat-tinta) !important;
+  color: var(--cat-verde) !important;
 }
 .cat-boton--peligro-texto { color: var(--cat-error) !important; }
 .cat-boton--ancho { width: 100%; }
@@ -137,9 +138,10 @@
 .cat-app select,
 .cat-app textarea {
   width: 100%;
-  padding: 0.55rem 0.7rem;
+  padding: 0.55rem 0.75rem;
   border: 1px solid var(--cat-borde);
   border-radius: var(--cat-radio);
+  font-size: 0.875rem;
   background: var(--cat-superficie);
   color: var(--cat-tinta);
   font: inherit;
@@ -149,7 +151,7 @@
 
 .cat-campo { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
 .cat-campo > label {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -180,10 +182,10 @@
 .cat-tarjeta {
   background: var(--cat-superficie);
   border: 1px solid var(--cat-borde);
-  border-radius: 12px;
-  padding: 1.5rem;
+  border-radius: var(--cat-radio-tarjeta);
+  padding: 1.25rem 1.5rem;
 }
-.cat-tarjeta__titulo { margin-bottom: 1rem; }
+.cat-tarjeta__titulo { margin-bottom: 1rem; color: var(--cat-verde); }
 .cat-tarjeta__cabecera {
   display: flex;
   justify-content: space-between;
@@ -227,10 +229,10 @@
   gap: 0.4rem;
   padding: 0.3rem 0.7rem;
   border: 1px solid var(--cat-verde);
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--cat-verde-claro);
   color: var(--cat-verde-oscuro);
-  font: 500 0.85rem var(--cat-fuente-cuerpo);
+  font: 600 0.78rem var(--cat-fuente-cuerpo);
   cursor: pointer;
 }
 
@@ -239,7 +241,7 @@
   overflow-x: auto;
   background: var(--cat-superficie);
   border: 1px solid var(--cat-borde);
-  border-radius: 12px;
+  border-radius: var(--cat-radio-tarjeta);
 }
 .cat-tarjeta .cat-tabla-contenedor { border-radius: var(--cat-radio); }
 .cat-tabla { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
@@ -278,28 +280,28 @@
 /* ---------- Etiquetas de estado ---------- */
 .cat-etiqueta {
   display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
 }
-.cat-etiqueta--disponible { background: #e3f3ea; color: var(--cat-exito); }
-.cat-etiqueta--mantenimiento { background: #fbf0dc; color: #8a5a12; }
-.cat-etiqueta--baja { background: #f8e4e2; color: var(--cat-error); }
+.cat-etiqueta--disponible { background: #eaf5ef; color: var(--cat-exito); }
+.cat-etiqueta--mantenimiento { background: #fff5e8; color: var(--cat-advertencia); }
+.cat-etiqueta--baja { background: #eef1f1; color: var(--cat-texto-2); }
 
 /* ---------- Alertas y aviso flotante ---------- */
 .cat-alerta {
   padding: 0.75rem 1rem;
   border-radius: var(--cat-radio);
-  border-left: 4px solid;
-  font-size: 0.9rem;
+  border: 1px solid;
+  font-size: 0.875rem;
   margin-bottom: 1rem;
 }
 .cat-tarjeta--lateral .cat-alerta { margin-bottom: 0; }
-.cat-alerta--error { background: #fdf3f2; border-color: var(--cat-error); color: #7c211c; }
-.cat-alerta--advertencia { background: #fdf6e9; border-color: var(--cat-advertencia); color: #6d4710; }
-.cat-alerta--info { background: #eef4fb; border-color: var(--cat-info); color: #274d78; }
+.cat-alerta--error { background: #fbeded; border-color: rgb(180 50 43 / 0.5); color: var(--cat-error); }
+.cat-alerta--advertencia { background: #fff5e8; border-color: rgb(183 121 31 / 0.5); color: #855913; }
+.cat-alerta--info { background: var(--cat-verde-claro); border-color: rgb(19 111 99 / 0.2); color: var(--cat-verde-oscuro); }
 
 .cat-aviso {
   position: fixed;
@@ -346,18 +348,18 @@
   padding: 3.5rem 1.5rem;
   text-align: center;
   background: var(--cat-superficie);
-  border: 1px dashed var(--cat-borde);
-  border-radius: 12px;
+  border: 1px solid var(--cat-borde);
+  border-radius: var(--cat-radio-tarjeta);
 }
 .cat-tarjeta .cat-vacio { border: 0; padding: 2rem 1rem; }
 .cat-vacio p { max-width: 46ch; color: var(--cat-texto-2); }
 .cat-vacio__simbolo {
   display: grid;
   place-items: center;
-  min-width: 3.5rem;
-  height: 3.5rem;
+  min-width: 3rem;
+  height: 3rem;
   padding: 0 0.75rem;
-  border-radius: 999px;
+  border-radius: var(--cat-radio);
   background: var(--cat-verde-claro);
   color: var(--cat-verde);
   font: 800 1.2rem var(--cat-fuente-titulos);
@@ -401,7 +403,7 @@
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
   background: var(--cat-superficie);
-  border-radius: 14px;
+  border-radius: var(--cat-radio-tarjeta);
   box-shadow: 0 24px 60px rgb(21 35 34 / 0.3);
 }
 .cat-modal:focus { outline: none; }
@@ -522,77 +524,25 @@
   text-align: center;
 }
 
-/* ---------- Ficha pública ---------- */
-.cat-ficha {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 1.5rem;
-  align-items: start;
-}
-.cat-ficha__contenido { display: grid; gap: 1.25rem; }
-.cat-ficha__galeria { display: grid; gap: 0.75rem; }
-.cat-ficha__foto-principal {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 1px solid var(--cat-borde);
-}
-.cat-ficha__miniaturas { display: flex; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
-.cat-ficha__miniaturas button {
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: var(--cat-radio);
-  background: none;
-  cursor: pointer;
-}
-.cat-ficha__miniaturas button[aria-pressed="true"] { border-color: var(--cat-verde); }
-.cat-ficha__miniaturas img { display: block; width: 96px; height: 64px; object-fit: cover; border-radius: 6px; }
-.cat-ficha__descripcion { max-width: 70ch; }
-.cat-ficha__bloques { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.cat-ficha__bloques .cat-tarjeta { padding: 1.25rem; }
-.cat-ficha__resumen { position: sticky; top: 1.5rem; display: grid; gap: 0.75rem; justify-items: start; }
-.cat-ficha__resumen h1 { font-size: 1.5rem; }
-.cat-ficha__resumen .cat-alerta { margin-bottom: 0; }
-
+/* ---------- Foto pendiente (mismo rayado que el resto de la aplicación) ---------- */
 .cat-foto-vacia {
   display: grid;
   place-items: center;
   background:
-    repeating-linear-gradient(135deg, transparent 0 12px, rgb(19 111 99 / 0.06) 12px 24px),
-    var(--cat-verde-claro);
-  color: var(--cat-verde);
-  font: 700 0.95rem var(--cat-fuente-titulos);
+    repeating-linear-gradient(135deg, #eef3f2 0 10px, #e4ecea 10px 20px);
+  color: var(--cat-texto-2);
+  font: 500 0.75rem ui-monospace, monospace;
 }
-
-.cat-lista-equipo,
-.cat-lista-reglas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; font-size: 0.9rem; }
-.cat-lista-equipo li { display: flex; justify-content: space-between; gap: 0.5rem; }
-.cat-lista-equipo strong { font-variant-numeric: tabular-nums; }
-.cat-lista-reglas li { padding-left: 0.9rem; position: relative; }
-.cat-lista-reglas li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--cat-verde); }
-
-.cat-lista-horario,
-.cat-datos { margin: 0; display: grid; gap: 0.45rem; font-size: 0.9rem; width: 100%; }
-.cat-lista-horario div,
-.cat-datos div { display: flex; justify-content: space-between; gap: 0.75rem; }
-.cat-lista-horario dt,
-.cat-datos dt { color: var(--cat-texto-2); }
-.cat-lista-horario dd,
-.cat-datos dd { margin: 0; font-weight: 500; text-align: right; }
-.cat-lista-horario div { flex-direction: column; gap: 0; }
-.cat-lista-horario dd { text-align: left; }
-.cat-datos { padding: 0.75rem 0; border-block: 1px solid var(--cat-borde); }
 
 /* ---------- Catálogo público ---------- */
 .cat-segmentos { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
 .cat-segmentos button {
   padding: 0.45rem 0.9rem;
   border: 1px solid var(--cat-borde);
-  border-radius: 999px;
+  border-radius: var(--cat-radio);
   background: var(--cat-superficie);
   color: var(--cat-tinta);
-  font: 500 0.88rem var(--cat-fuente-cuerpo);
+  font: 500 0.85rem var(--cat-fuente-cuerpo);
   cursor: pointer;
 }
 .cat-segmentos button[aria-pressed="true"] { background: var(--cat-verde); border-color: var(--cat-verde); color: #fff; }
@@ -612,27 +562,24 @@
   overflow: hidden;
   background: var(--cat-superficie);
   border: 1px solid var(--cat-borde);
-  border-radius: 12px;
+  border-radius: var(--cat-radio-tarjeta);
   color: inherit !important;
   text-decoration: none;
 }
 .cat-tarjeta-espacio:hover { border-color: var(--cat-verde); }
 .cat-tarjeta-espacio__foto { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
 .cat-tarjeta-espacio__texto { display: grid; gap: 0.3rem; justify-items: start; padding: 1rem 1.1rem 1.2rem; }
-.cat-tarjeta-espacio__texto h2 { font-size: 1rem; }
+.cat-tarjeta-espacio__texto h2 { font-size: 1rem; color: var(--cat-tinta); }
 .cat-tarjeta-espacio__texto p { color: var(--cat-texto-2); font-size: 0.88rem; }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 1100px) {
   .cat-barra-filtros { grid-template-columns: 1fr 1fr; }
   .cat-buscador { grid-column: 1 / -1; }
-  .cat-ficha__bloques { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 900px) {
-  .cat-rejilla-lateral,
-  .cat-ficha { grid-template-columns: 1fr; }
-  .cat-ficha__resumen { position: static; }
+  .cat-rejilla-lateral { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {
@@ -648,4 +595,22 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cat-aviso { animation: none; }
+}
+
+/* ---------- Opciones segmentadas (modal 2.7) ---------- */
+.cat-segmentado { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 0.4rem; }
+.cat-segmentado button {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--cat-borde);
+  border-radius: var(--cat-radio);
+  background: var(--cat-superficie);
+  color: var(--cat-tinta);
+  font: 500 0.875rem var(--cat-fuente-cuerpo);
+  cursor: pointer;
+}
+.cat-segmentado button[aria-pressed="true"] {
+  border: 2px solid var(--cat-verde);
+  background: var(--cat-verde-claro);
+  color: var(--cat-verde-oscuro);
+  font-weight: 600;
 }
