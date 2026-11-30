@@ -64,9 +64,23 @@ npm run lint
 npm run build
 ```
 
+## Despliegue en GitHub Pages
+
+El workflow [`.github/workflows/desplegar-frontend.yml`](.github/workflows/desplegar-frontend.yml) compila `frontend/` y lo publica en GitHub Pages cada vez que se actualiza `main`. También se puede lanzar a mano desde la pestaña Actions.
+
+La app usa `HashRouter` (las direcciones quedan como `/#/mis-reservas`) y `base: './'` en Vite, porque GitHub Pages solo sirve archivos: con rutas normales, recargar una página daría 404.
+
+Configuración única en GitHub:
+
+1. El repositorio debe ser público, o la cuenta debe tener GitHub Pro, para que Pages funcione.
+2. Settings → Pages → Source: **GitHub Actions**.
+3. Cuando el API esté en Render: Settings → Secrets and variables → Actions → **Variables** → `VITE_API_URL` con la URL del API, sin barra final.
+
+La app queda en `https://alvar0o0-cloud.github.io/reserva-espacios-ulima/`. El API debe aceptar ese origen en `CORS_ORIGINS` (`https://alvar0o0-cloud.github.io`).
+
 ## Trabajo en equipo
 
-- `main`: versiones listas para entregar.
-- `develop`: integración del trabajo del grupo.
-- Cada integrante trabaja en su propia rama y propone sus cambios con un pull request hacia `develop`, revisado por otro integrante.
+- `main`: versión que se entrega y se despliega.
+- `integracion/reservaul`: integración del trabajo del grupo.
+- Cada integrante trabaja en su propia rama y propone sus cambios con un pull request hacia `integracion/reservaul`, revisado por otro integrante.
 - Se respetan el contrato de datos y los componentes comunes.

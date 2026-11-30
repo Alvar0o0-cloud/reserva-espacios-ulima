@@ -4,7 +4,8 @@ import { ErrorApi } from "./errores.js";
 import { leerSesion } from "./sesion.js";
 
 // Sin barra final, p. ej. https://reservaul-api.onrender.com
-const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:3000").replace(/\/$/, "");
+// Si la variable llega vacía (p. ej. sin configurar en GitHub), se usa el API local.
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
 
 export async function request(ruta, { method = "GET", body, query } = {}) {
   const url = new URL(`${API_URL}${ruta}`);

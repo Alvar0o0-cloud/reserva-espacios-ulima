@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Route, Routes } from 'react-router-dom';
 
 import Layout, { Contenedor } from './components/layout/Layout.jsx';
 import RutaProtegida from './components/RutaProtegida.jsx';
@@ -27,7 +27,9 @@ import ConfirmacionReserva from './features/reservas/paginas/ConfirmacionReserva
 
 export default function App() {
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    // HashRouter (URLs como /#/mis-reservas) porque GitHub Pages solo sirve archivos:
+    // con BrowserRouter, recargar /mis-reservas daría 404.
+    <HashRouter>
       <Routes>
         <Route element={<Layout />}>
           {/* Públicas */}
@@ -59,6 +61,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
