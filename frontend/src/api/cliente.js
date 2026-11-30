@@ -1,7 +1,10 @@
 // Cliente HTTP para la API de Express (segunda entrega).
 // Los servicios de cada HU lo usarán en lugar de almacenLocal.js cuando el backend esté listo.
 import { ErrorApi } from "./errores.js";
-import { leerSesion } from "./sesion.js";
+import { borrarSesion, leerSesion } from "./sesion.js";
+
+// Evento que escucha AuthContext para cerrar la sesión cuando el token ya no sirve.
+export const EVENTO_SESION_VENCIDA = "reservaul:sesion-vencida";
 
 // Sin barra final, p. ej. https://reservaul-api.onrender.com
 // Si la variable llega vacía (p. ej. sin configurar en GitHub), se usa el API local.
@@ -28,6 +31,12 @@ export async function request(ruta, { method = "GET", body, query } = {}) {
 
   if (respuesta.status === 204) return null;
   const datos = await respuesta.json().catch(() => null);
+  // 401 con token = el JWT venció o es inválido: se cierra la sesión y RutaProtegida lleva al login.
+  // (Un 401 sin token es un login fallido y lo maneja la página de login.)
+  if (respuesta.status === 401 && token) {
+    borrarSesion();
+    window.dispatchEvent(new Event(EVENTO_SESION_VENCIDA));
+  }
   if (!respuesta.ok) {
     throw new ErrorApi(respuesta.status, datos?.mensaje ?? `Error ${respuesta.status}`, datos?.errores ?? {});
   }
