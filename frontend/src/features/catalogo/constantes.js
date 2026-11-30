@@ -1,5 +1,5 @@
 // Valores admitidos del catálogo (HU-2), según el diagrama entidad-relación del grupo.
-// Sedes, tipos de espacio y equipamientos NO están aquí: vienen de sus tablas en la semilla.
+// Sedes, tipos de espacio y equipamientos NO están aquí: vienen del API (GET /espacios).
 
 // El pabellón es un texto dentro de ESPACIO. El código del espacio empieza con su letra.
 export const PABELLONES = [

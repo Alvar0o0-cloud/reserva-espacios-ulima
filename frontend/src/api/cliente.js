@@ -1,5 +1,4 @@
-// Cliente HTTP para la API de Express (segunda entrega).
-// Los servicios de cada HU lo usarán en lugar de almacenLocal.js cuando el backend esté listo.
+// Cliente HTTP para el API de Express. Todos los servicios de las HU pasan por aquí.
 import { ErrorApi } from "./errores.js";
 import { borrarSesion, leerSesion } from "./sesion.js";
 

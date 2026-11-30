@@ -16,17 +16,7 @@ export const ESTADOS_RESERVA = {
   CANCELADA: { etiqueta: "Cancelada", clases: "bg-slate-100 text-muted" },
 };
 
-export const CARRERAS = [
-  "Ingeniería de Sistemas",
-  "Ingeniería Industrial",
-  "Arquitectura",
-  "Comunicación",
-  "Derecho",
-  "Administración",
-  "Psicología",
-];
-
-export const CICLOS = ["Primero", "Segundo", "Tercero", "Cuarto", "Quinto", "Sexto", "Séptimo", "Octavo", "Noveno", "Décimo"];
+// Carreras y ciclos vienen del API (GET /carreras).
 
 export const REGLAS_DESTACADAS = [
   {

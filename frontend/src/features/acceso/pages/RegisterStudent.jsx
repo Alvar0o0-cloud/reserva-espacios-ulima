@@ -1,17 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Field, { PasswordField, SelectField } from '../../../components/ui/Field.jsx';
 import Button from '../../../components/ui/Button.jsx';
 import Alert from '../../../components/ui/Alert.jsx';
 import Modal from '../../../components/ui/Modal.jsx';
-import { registrarUsuario } from '../servicios/authService.js';
-import { CARRERAS, CICLOS, REGLA_CONTRASENA, esContrasenaValida, esCorreoUlima } from '../../../constantes/reglas.js';
+import { listarOpcionesAcademicas, registrarUsuario } from '../servicios/authService.js';
+import { REGLA_CONTRASENA, esContrasenaValida, esCorreoUlima } from '../../../constantes/reglas.js';
 
 export default function RegisterStudent() {
   const navigate = useNavigate();
   const [f, setF] = useState({
     nombres: '', apellidos: '', correo: '', contrasena: '', confirmar: '',
-    carrera: CARRERAS[0], ciclo: CICLOS[0], acepta: false,
+    carrera: '', ciclo: '', acepta: false,
   });
   const [tocados, setTocados] = useState({});
   const [enviado, setEnviado] = useState(false);
@@ -19,6 +19,17 @@ export default function RegisterStudent() {
   const [errorGeneral, setErrorGeneral] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [creado, setCreado] = useState(false);
+
+  // Carreras y ciclos vienen del API (GET /carreras).
+  const [opciones, setOpciones] = useState({ carreras: [], ciclos: [] });
+  useEffect(() => {
+    listarOpcionesAcademicas()
+      .then((o) => {
+        setOpciones(o);
+        setF((prev) => ({ ...prev, carrera: prev.carrera || o.carreras[0], ciclo: prev.ciclo || o.ciclos[0] }));
+      })
+      .catch((err) => setErrorGeneral(err.message));
+  }, []);
 
   const set = (k) => (e) => {
     setErroresServidor((prev) => ({ ...prev, [k]: undefined }));
@@ -81,8 +92,8 @@ export default function RegisterStudent() {
             label="Confirmar contraseña" value={f.confirmar} onChange={set('confirmar')} onBlur={blur('confirmar')}
             error={f.confirmar || enviado ? errores.confirmar : undefined} autoComplete="new-password"
           />
-          <SelectField label="Carrera" options={CARRERAS} value={f.carrera} onChange={set('carrera')} error={erroresServidor.carrera} />
-          <SelectField label="Ciclo" options={CICLOS} value={f.ciclo} onChange={set('ciclo')} error={erroresServidor.ciclo} />
+          <SelectField label="Carrera" options={opciones.carreras} value={f.carrera} onChange={set('carrera')} error={erroresServidor.carrera} />
+          <SelectField label="Ciclo" options={opciones.ciclos} value={f.ciclo} onChange={set('ciclo')} error={erroresServidor.ciclo} />
         </div>
 
         <div className="mt-6">

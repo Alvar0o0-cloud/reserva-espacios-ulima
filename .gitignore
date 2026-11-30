@@ -69,6 +69,8 @@ web_modules/
 .env
 .env.*
 !.env.example
+# Dirección pública del API para el build de producción (no es un secreto)
+!.env.production
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache

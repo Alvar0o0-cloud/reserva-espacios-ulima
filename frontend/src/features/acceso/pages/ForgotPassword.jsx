@@ -6,7 +6,7 @@ import Alert from '../../../components/ui/Alert.jsx';
 import { REGLA_CONTRASENA, esContrasenaValida, esCorreoUlima } from '../../../constantes/reglas.js';
 import { restablecerContrasena, solicitarRecuperacion } from '../servicios/authService.js';
 
-const steps = ['Correo', 'Enlace', 'Nueva contraseña'];
+const steps = ['Correo', 'Código', 'Nueva contraseña'];
 
 // Pasos como pastillas (mockup 1.5): el actual en verde, el resto con borde.
 function Stepper({ current }) {
@@ -27,23 +27,25 @@ function Stepper({ current }) {
   );
 }
 
+// HU-1 · Recuperar contraseña: el API envía un código de 6 dígitos que vence en 15 minutos.
 export default function ForgotPassword() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState('');
+  const [codigo, setCodigo] = useState('');
   const [pass, setPass] = useState({ a: '', b: '' });
   const [error, setError] = useState({});
   const [cargando, setCargando] = useState(false);
   const [listo, setListo] = useState(false);
 
-  // El envío real de correos está fuera del alcance: el paso 2 simula abrir el enlace.
-  const sendLink = async (e) => {
+  const enviarCodigo = async (e) => {
     e.preventDefault();
     if (!esCorreoUlima(email)) return setError({ email: 'Ingresa un correo institucional @ulima.edu.pe.' });
     setError({});
     setCargando(true);
     try {
-      await solicitarRecuperacion(email);
+      await solicitarRecuperacion(email.trim());
+      setCodigo('');
       setStep(2);
     } catch (err) {
       setError({ email: err.errores?.correo ?? err.message });
@@ -52,7 +54,14 @@ export default function ForgotPassword() {
     }
   };
 
-  const savePass = async (e) => {
+  const revisarCodigo = (e) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(codigo.trim())) return setError({ codigo: 'Escribe los 6 dígitos del código.' });
+    setError({});
+    setStep(3);
+  };
+
+  const guardar = async (e) => {
     e.preventDefault();
     const next = {};
     if (!esContrasenaValida(pass.a)) next.a = REGLA_CONTRASENA;
@@ -61,10 +70,16 @@ export default function ForgotPassword() {
     if (Object.keys(next).length) return;
     setCargando(true);
     try {
-      await restablecerContrasena(email, pass.a);
+      await restablecerContrasena(email.trim(), codigo.trim(), pass.a);
       setListo(true);
     } catch (err) {
-      setError({ a: err.errores?.nueva ?? err.message });
+      // Si el código no sirve, se vuelve al paso 2 para corregirlo.
+      if (err.errores?.codigo) {
+        setError({ codigo: err.errores.codigo });
+        setStep(2);
+      } else {
+        setError({ a: err.errores?.nueva ?? err.message });
+      }
     } finally {
       setCargando(false);
     }
@@ -75,27 +90,30 @@ export default function ForgotPassword() {
         <Stepper current={step} />
         <div className="card p-6 shadow-sm sm:p-8">
           {step === 1 && (
-            <form onSubmit={sendLink} noValidate>
+            <form onSubmit={enviarCodigo} noValidate>
               <h1 className="text-2xl font-extrabold">Ingresa tu correo institucional</h1>
-              <p className="mt-2 text-sm text-muted">Te enviaremos un enlace para crear una nueva contraseña. El enlace vence en 30 minutos.</p>
+              <p className="mt-2 text-sm text-muted">Te enviaremos un código de 6 dígitos para crear una nueva contraseña. El código vence en 15 minutos.</p>
               <Field className="mt-6" label="Correo institucional" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={error.email} placeholder="nombre.apellido@ulima.edu.pe" />
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Button type="button" variant="outline" onClick={() => navigate('/login')}>Volver al inicio de sesión</Button>
-                <Button type="submit" loading={cargando} loadingText="Enviando…">Enviar enlace</Button>
+                <Button type="submit" loading={cargando} loadingText="Enviando…">Enviar código</Button>
               </div>
             </form>
           )}
 
           {step === 2 && (
-            <div>
+            <form onSubmit={revisarCodigo} noValidate>
               <h1 className="text-2xl font-extrabold">Revisa tu correo</h1>
-              <Alert tone="success" className="mt-5">Enviamos el enlace a {email}. Vence en 30 minutos.</Alert>
-              <div className="mt-8 flex items-center justify-between">
-                <Button variant="outline" onClick={() => setStep(1)}>Cambiar correo</Button>
-                {/* Simula abrir el enlace del correo */}
-                <Button onClick={() => setStep(3)}>Ya abrí el enlace</Button>
+              <Alert tone="success" className="mt-5">Si {email} tiene una cuenta, te enviamos un código de 6 dígitos. Vence en 15 minutos.</Alert>
+              <Field
+                className="mt-6" label="Código de verificación" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+                value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ''))} error={error.codigo} placeholder="123456"
+              />
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+                <Button type="button" variant="outline" onClick={() => { setError({}); setStep(1); }}>Cambiar correo</Button>
+                <Button type="submit">Continuar</Button>
               </div>
-            </div>
+            </form>
           )}
 
           {step === 3 && listo && (
@@ -107,7 +125,7 @@ export default function ForgotPassword() {
           )}
 
           {step === 3 && !listo && (
-            <form onSubmit={savePass} noValidate>
+            <form onSubmit={guardar} noValidate>
               <h1 className="text-2xl font-extrabold">Crea tu nueva contraseña</h1>
               <div className="mt-6 space-y-5">
                 <PasswordField label="Nueva contraseña" value={pass.a} onChange={(e) => setPass({ ...pass, a: e.target.value })} error={error.a} hint={REGLA_CONTRASENA} autoComplete="new-password" />

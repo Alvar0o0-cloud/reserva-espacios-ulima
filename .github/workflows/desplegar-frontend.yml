@@ -1,8 +1,6 @@
 # Publica el frontend en GitHub Pages cada vez que se actualiza main.
-# Configuración única en GitHub:
-#   1. Settings → Pages → Source: "GitHub Actions".
-#   2. Settings → Secrets and variables → Actions → Variables: VITE_API_URL
-#      con la URL del API en Render, sin barra final (p. ej. https://reservaul-api.onrender.com).
+# Configuración única en GitHub: Settings → Pages → Source: "GitHub Actions".
+# La dirección del API de producción está en frontend/.env.production (VITE_API_URL).
 name: Desplegar frontend
 
 on:
@@ -39,8 +37,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
-        env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -11,6 +11,11 @@ Proyecto de Programación Web 2026-2 (Universidad de Lima). El grupo tiene cuatr
 
 HU-5 (operación diaria) se retiró del alcance, de acuerdo con el docente.
 
+- App publicada: https://alvar0o0-cloud.github.io/reserva-espacios-ulima/
+- API (Express + Prisma + PostgreSQL en Render): https://reservaul-api.onrender.com · código en [reserva-espacios-ulima-api](https://github.com/Alvar0o0-cloud/reserva-espacios-ulima-api)
+
+Todos los datos vienen del API. El plan gratis de Render apaga el API tras 15 minutos sin uso: la primera carga después puede tardar cerca de un minuto.
+
 ## Iniciar el frontend
 
 ```bash
@@ -21,21 +26,20 @@ npm run dev
 
 En Windows PowerShell, usar `npm.cmd` en lugar de `npm`.
 
-Las cuentas de prueba están en `frontend/src/data/semilla.json`, en la tabla `usuario`. Todas usan la misma contraseña de prueba, que figura en esa misma tabla:
+En desarrollo el frontend llama al API en `http://localhost:3000` (levántalo con el README del repo del API). Para usar el API de Render desde tu PC, crea `frontend/.env.development.local` con `VITE_API_URL=https://reservaul-api.onrender.com`. El build publicado usa `frontend/.env.production`.
+
+Las cuentas de prueba están en la tabla `usuario` de `prisma/semilla.json` del repo del API; todas usan la misma contraseña de prueba, que figura en esa tabla:
 
 - `camila.rojas@ulima.edu.pe`: estudiante con reservas.
 - `sebastian.loayza@ulima.edu.pe`: estudiante sin reservas.
 - `jramirez@ulima.edu.pe`: encargado.
-
-Para volver a los datos de la semilla, borra la clave `reservaul:datos:v2` del localStorage del navegador.
 
 ## Estructura del frontend
 
 ```
 frontend/src/
 ├── api/              Capa de acceso a datos común
-│   ├── cliente.js        fetch a la API de Express (VITE_API_URL + token)
-│   ├── almacenLocal.js   base TEMPORAL en localStorage con la semilla (se elimina con el backend)
+│   ├── cliente.js        fetch al API de Express (VITE_API_URL + token; un 401 cierra la sesión)
 │   ├── errores.js        ErrorApi con códigos HTTP (400, 401, 403, 404, 409)
 │   └── sesion.js         sesión del usuario en el navegador
 ├── components/       Componentes comunes del grupo
@@ -43,16 +47,15 @@ frontend/src/
 │   ├── ui/               Button, Field, Alert, Modal, ModalConfirmacion, EstadoVacio, RoleBadge
 │   └── RutaProtegida.jsx protección por sesión y por rol
 ├── context/          AuthContext (usuario en sesión)
-├── constantes/       reglas.js: tope semanal, cancelación, carreras, validaciones compartidas
-├── utils/            fechas.js
-├── data/semilla.json Datos de prueba: todas las tablas del contrato
+├── constantes/       reglas.js: tope semanal, cancelación, validaciones compartidas
+├── utils/            fechas.js, texto.js
 └── features/<hu>/
     ├── paginas/ (o pages/)  vistas
     ├── componentes/         componentes propios de la HU
     └── servicios/           única puerta a los datos de la HU
 ```
 
-**Regla de capas:** las vistas nunca leen la semilla ni usan `fetch`. Siempre llaman a una función de `servicios/`. Cada función indica en un comentario el endpoint REST que la reemplazará, por ejemplo `// POST /reservas`. Para conectar el backend solo se cambia el cuerpo de esas funciones, de `leerTablas()` a `api.get(...)`, y las vistas quedan igual.
+**Regla de capas:** las vistas nunca usan `fetch`. Siempre llaman a una función de `servicios/`, que llama al API con `api.get/post/put/patch/delete` (`api/cliente.js`). Cada función indica en un comentario su endpoint, por ejemplo `// POST /reservas`.
 
 El contrato de datos y las reglas de negocio están en [`docs/contrato-datos.md`](docs/contrato-datos.md).
 

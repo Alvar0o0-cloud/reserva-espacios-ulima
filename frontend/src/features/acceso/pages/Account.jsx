@@ -3,16 +3,16 @@ import Field, { PasswordField, SelectField } from '../../../components/ui/Field.
 import Button from '../../../components/ui/Button.jsx';
 import Alert from '../../../components/ui/Alert.jsx';
 import { useAuth } from '../../../context/AuthContext.jsx';
-import { actualizarPerfil, cambiarContrasena } from '../servicios/authService.js';
+import { actualizarPerfil, cambiarContrasena, listarOpcionesAcademicas } from '../servicios/authService.js';
 import { resumenSemanal } from '../../reservas/servicios/reservasService.js';
-import { CARRERAS, CICLOS, REGLA_CONTRASENA, esContrasenaValida } from '../../../constantes/reglas.js';
+import { REGLA_CONTRASENA, esContrasenaValida } from '../../../constantes/reglas.js';
 import { formatoCorto } from '../../../utils/fechas.js';
 
 const datosIniciales = (u) => ({
   nombres: u.nombres,
   apellidos: u.apellidos,
-  carrera: u.carrera || CARRERAS[0],
-  ciclo: u.ciclo || CICLOS[0],
+  carrera: u.carrera ?? '',
+  ciclo: u.ciclo ?? '',
 });
 
 export default function Account() {
@@ -29,8 +29,17 @@ export default function Account() {
   const [guardandoPw, setGuardandoPw] = useState(false);
 
   const [uso, setUso] = useState(null);
+  // Carreras y ciclos vienen del API (GET /carreras).
+  const [opciones, setOpciones] = useState({ carreras: [], ciclos: [] });
   useEffect(() => {
-    if (esEstudiante) resumenSemanal(usuario.id_usuario).then(setUso);
+    if (!esEstudiante) return;
+    resumenSemanal(usuario.id_usuario).then(setUso);
+    listarOpcionesAcademicas()
+      .then((o) => {
+        setOpciones(o);
+        setDatos((prev) => ({ ...prev, carrera: prev.carrera || o.carreras[0], ciclo: prev.ciclo || o.ciclos[0] }));
+      })
+      .catch((err) => setAvisoDatos({ tono: 'error', texto: err.message }));
   }, [esEstudiante, usuario.id_usuario]);
 
   const set = (k) => (e) => { setAvisoDatos(null); setDatos({ ...datos, [k]: e.target.value }); };
@@ -100,8 +109,8 @@ export default function Account() {
             {esEstudiante && (
               <>
                 <Field label="Código" value={usuario.codigo || '—'} disabled readOnly />
-                <SelectField label="Carrera" options={CARRERAS} value={datos.carrera} onChange={set('carrera')} error={erroresDatos.carrera} />
-                <SelectField label="Ciclo" options={CICLOS} value={datos.ciclo} onChange={set('ciclo')} error={erroresDatos.ciclo} />
+                <SelectField label="Carrera" options={opciones.carreras} value={datos.carrera} onChange={set('carrera')} error={erroresDatos.carrera} />
+                <SelectField label="Ciclo" options={opciones.ciclos} value={datos.ciclo} onChange={set('ciclo')} error={erroresDatos.ciclo} />
               </>
             )}
           </div>

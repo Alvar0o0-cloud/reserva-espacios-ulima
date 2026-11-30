@@ -1,7 +1,7 @@
 # Contrato de datos · ReservaUL
 
 Forma de las tablas compartidas. Es la interfaz entre las historias: cambiarla requiere acuerdo del grupo.
-Los datos de prueba están en `frontend/src/data/semilla.json` y el backend los cargará con el seed de Prisma.
+Los datos de prueba están en `prisma/semilla.json` del repo del API y se cargan con el seed de Prisma.
 
 Alcance: HU-1 a HU-4. HU-5 (operación diaria) se retiró al quedar el grupo con cuatro integrantes; HU-6 y HU-7 no corresponden.
 
